@@ -1,5 +1,5 @@
 // Changer ce numéro à chaque livraison pour forcer la mise à jour
-const CACHE = 'cockpit-311220261151';
+const CACHE = 'cockpit-311220261154';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
