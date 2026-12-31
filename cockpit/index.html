@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon cockpit Model 3</title>
-<meta name="claude:search" content="Tableau de bord plein écran pour le navigateur d'une Tesla Model 3 : compteur de vitesse GPS avec six styles, carte en direct avec itinéraire, suivi de trajet, batterie estimée, calcul de recharge, raccourcis et réglages. Un mode démo fait vivre le compteur à l'arrêt.">
+<meta name="claude:search" content="Tableau de bord plein écran pour le navigateur d'une Tesla Model 3 : compteur de vitesse GPS avec quatorze cockpits sportifs, anciens ou d'ambiance, carte en direct avec itinéraire, suivi de trajet, batterie estimée, calcul de recharge, raccourcis et réglages. Un mode démo fait vivre le compteur à l'arrêt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#120507;--ink:#fff;--dim:#d3b9bc;--acc:#ff3b47;--on:#fff;--pan:rgba(20,8,10,.72);--line:rgba(255,255,255,.16);color-scheme:dark}
@@ -10,6 +10,14 @@ body[data-s=route]{--bg:#12372f;--ink:#fff6df;--dim:#c9d6c2;--acc:#e9b44c;--on:#
 body[data-s=circuit]{--bg:#1b1d20;--ink:#fff;--dim:#c3c7cc;--acc:#ff7a1a;--on:#1a0d00;--pan:rgba(18,20,23,.8)}
 body[data-s=neon]{--bg:#170632;--ink:#fff;--dim:#cdbdf0;--acc:#ff4fd8;--on:#24002a;--pan:rgba(24,6,54,.74)}
 body[data-s=mer]{--bg:#04334d;--ink:#fff;--dim:#bfe0ea;--acc:#ffd166;--on:#1c2b30;--pan:rgba(2,38,58,.74)}
+body[data-s=piste]{--bg:#17090a;--ink:#fff;--dim:#dcc6c6;--acc:#ff2f2f;--on:#1a0000;--pan:rgba(20,8,9,.86)}
+body[data-s=carbone]{--bg:#111315;--ink:#fff;--dim:#c0c6c9;--acc:#d4ff2a;--on:#141a00;--pan:rgba(12,14,15,.86)}
+body[data-s=endurance]{--bg:#07090c;--ink:#fff;--dim:#b9c4d0;--acc:#29c5ff;--on:#00151d;--pan:rgba(8,12,17,.88)}
+body[data-s=rallye]{--bg:#0b2350;--ink:#fff;--dim:#c4d3f0;--acc:#ff7f1f;--on:#1f0b00;--pan:rgba(7,24,58,.86)}
+body[data-s=noyer]{--bg:#2c150a;--ink:#fff3df;--dim:#e0c8a8;--acc:#e8c987;--on:#2a1606;--pan:rgba(34,15,6,.86)}
+body[data-s=turquoise]{--bg:#0f5b5d;--ink:#fffbee;--dim:#d3e8e1;--acc:#fff0c4;--on:#103c3d;--pan:rgba(8,66,68,.88)}
+body[data-s=ruban]{--bg:#4a1015;--ink:#fff6e8;--dim:#ecc9c2;--acc:#f3dfb4;--on:#3a0b0f;--pan:rgba(54,10,15,.88)}
+body[data-s=vinyle]{--bg:#2a1b12;--ink:#ffeeda;--dim:#dfc3a6;--acc:#ff8a2a;--on:#2a1000;--pan:rgba(30,18,10,.88)}
 body[data-s=clair]{--bg:#f2f3f4;--ink:#14171a;--dim:#50575e;--acc:#d3202c;--on:#fff;--pan:rgba(255,255,255,.9);--line:rgba(0,0,0,.15);color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
@@ -27,7 +35,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px
 .ti{margin-right:auto;line-height:1.2}.ti b{display:block}
 </style>
 <canvas id="fond" aria-hidden="true"></canvas>
-<header><span id="h">--:--</span><div class="ti"><b id="nom">Ma Model 3</b><small id="ver">v.31/12/2026 11:54</small></div>
+<header><span id="h">--:--</span><div class="ti"><b id="nom">Ma Model 3</b><small id="ver">v.31/12/2026 19:13</small></div>
 <button class="b" id="bcarte" aria-pressed="false">Afficher la carte</button><button class="b" id="bmode">Activer le GPS</button><button class="b" id="bfull">Plein écran</button></header>
 <main>
 <style>
@@ -42,13 +50,16 @@ section{width:100%;max-width:1240px;margin:0 auto}
 #cad{display:block;width:100%;height:min(57dvh,640px)}
 #etat{width:fit-content;margin:4px auto 0;padding:3px 14px;border-radius:10px;background:var(--pan);text-align:center}
 #etat.al{color:var(--on);background:var(--acc);border-radius:10px;font-weight:700}
+body.w:not(.m) #pilotage{grid-template-columns:minmax(0,.62fr) minmax(0,2.8fr) minmax(0,.62fr);gap:14px}
+.et .pd{display:none}#gal [data-st=clair]{background:#f2f3f4;color:#14171a}#gal h3{font-size:21px;margin:18px 0 10px}#gal div{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+#gal button{padding:10px 10px 12px;height:auto;background:#1b1c1e;color:#fff;border-radius:14px}#gal button[aria-pressed=true]{outline:4px solid var(--acc)}#gal svg{display:block;width:100%;height:150px;pointer-events:none}
 #sty{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-#demo{display:flex;gap:12px;align-items:center;flex-basis:100%;justify-content:center}#vd{width:min(340px,50vw);height:44px;accent-color:var(--acc)}
-@media(max-width:820px){#pilotage{grid-template-columns:1fr 1fr;gap:12px}.milieu{grid-column:1/-1;order:-1}#cad{height:min(92vw,50dvh)}.k b{font-size:24px}main{padding-inline:14px}header{padding-inline:14px}header .b{flex:1 1 140px}.ti{flex:1 1 45%}.col{align-self:start}}
+#demo{display:flex;gap:12px;align-items:center;background:var(--pan);border-radius:12px;padding:0 16px}#vd{width:min(340px,50vw);height:44px;accent-color:var(--acc)}
+@media(max-width:820px){body.w:not(.m) #pilotage{grid-template-columns:1fr 1fr}#gal div{grid-template-columns:1fr 1fr}#gal svg{height:120px}#pilotage{grid-template-columns:1fr 1fr;gap:12px}.milieu{grid-column:1/-1;order:-1}#cad{height:min(92vw,50dvh)}.k b{font-size:24px}main{padding-inline:14px}header{padding-inline:14px}header .b{flex:1 1 140px}.ti{flex:1 1 45%}.col{align-self:start}}
 
 #zc{display:flex;flex-direction:column;gap:10px}
 body.m #pilotage{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);align-items:start;gap:12px 20px}
-body.m #pilotage>.col:first-child,body.m #sty [data-st]{display:none}
+body.m #pilotage>.col:first-child,body.m #sty>.b{display:none}
 body.m #zc{grid-column:2;grid-row:1/4;height:calc(100dvh - 176px);min-height:380px}
 body.m .milieu{grid-column:1;order:0}body.m #cad{height:min(38dvh,460px)}
 body.m .c2{grid-template-columns:1fr 1fr}body.m .c2 .k:last-child{display:none}body.m #sty{grid-column:1}
@@ -105,8 +116,9 @@ label{display:grid;gap:4px;font-size:15px}input:not([type=range]),select{min-hei
 
 <section id="reglages" class="pan" hidden><p><button class="b" id="ret" hidden></button></p><h2>Réglages</h2><div class="g" id="rf"></div>
 <h2>Règles actives</h2><p id="regles"></p><h2>Ce qui est réel, ce qui est estimé</h2>
-<p>Réel : vitesse, distance, cap et altitude (GPS), température extérieure (Open-Meteo). Estimé : batterie, autonomie, heure d’arrivée (sans les bouchons), coût et temps de recharge. Le compteur de la voiture reste la référence.</p>
+<p>Réel : vitesse, distance, cap et altitude (GPS), température extérieure (Open-Meteo). Estimé : batterie, autonomie, heure d’arrivée (sans les bouchons), coût et temps de recharge. La force G est calculée à partir de la vitesse, elle est indicative. Le compteur de la voiture reste la référence.</p>
 <p>Tes trajets et réglages restent dans ce navigateur. Ta position arrondie à environ 1 km est envoyée à Open-Meteo pour la météo. Si tu utilises la carte, la zone affichée est demandée à Esri, l’adresse cherchée au service public d’adresses et à Photon (Nominatim en secours) avec ta position arrondie à environ 10 km, et ta position avec la destination au serveur d’itinéraire (Valhalla, OSRM en secours).</p></section>
+<section id="styles" class="pan" hidden><p><button class="b" data-e="pilotage">Retour au compteur</button></p><h2>Choisis ton cockpit</h2><div id="gal" style="display:block"></div></section>
 <section id="verrou" class="pan" hidden><h2>Disponible à l'arrêt</h2><p>Cet écran s'ouvre quand la voiture est arrêtée.</p></section>
 </main>
 <style>nav{position:sticky;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}nav .b{flex:0 1 170px;padding:0 6px}@media(max-width:600px){nav{gap:4px;padding:8px 6px}nav .b{font-size:13px;padding:0 2px;flex:1 1 auto}}</style>
@@ -128,32 +140,80 @@ let gps=false,watch=null,cible=0,v=0,capD=null,alt=null,last=null,recu=0,ecran='
 const cur=()=>gps?T:D;
 
 /* ---------- cadrans ---------- */
-const S={rouge:'Nuit rouge',route:'Grand-route',circuit:'Circuit',neon:'Néon',mer:'Méditerranée',clair:'Épuré'},MAX=180;
+const S={rouge:'Nuit rouge',route:'Grand-route',circuit:'Circuit',neon:'Néon',mer:'Méditerranée',clair:'Épuré',piste:'Piste',carbone:'Carbone',endurance:'Endurance',rallye:'Bleu rallye',noyer:'Bois de noyer',turquoise:'Années 50',ruban:'Compteur ruban',vinyle:'Années 70'},MAX=180;
+const FAM=[['Sportifs',['piste','carbone','endurance','rallye','circuit']],['Voitures anciennes',['noyer','turquoise','ruban','vinyle','route']],['Ambiances',['rouge','neon','mer','clair']]];
+const LARGE=/piste|carbone|rallye|noyer|turquoise|vinyle/,PLEIN=/endurance|ruban/;
 const A=k=>-135+270*Math.min(k,MAX)/MAX,P=(a,r)=>{const x=(a-90)*Math.PI/180;return[200+r*Math.cos(x),200+r*Math.sin(x)]};
 const arc=(a,b,r)=>{const p=P(a,r),q=P(b,r);return`M${p}A${r} ${r} 0 ${b-a>180?1:0} 1 ${q}`};
 const tics=(r,g,p,c,f='')=>{let o='';for(let k=0;k<=MAX;k+=p){const G=k%20==0,a=A(k),i=P(a,r-(G?g:g/2)),j=P(a,r);o+=`<path d="M${i}L${j}" stroke="${c(k)}" stroke-width="${G?4:2}"/>`;if(G){const n=P(a,r-g-20);o+=`<text x="${n[0]}" y="${n[1]+7}" text-anchor="middle" font-size="20" font-weight="600" fill="${c(k)}" ${f}>${k}</text>`}}return o};
 const num=(y,t,c,f='')=>`<text id="n" x="200" y="${y}" text-anchor="middle" font-size="${t}" font-weight="700" fill="${c}" ${f}>0</text>`;
 const kmh=(y,c)=>`<text x="200" y="${y}" text-anchor="middle" font-size="18" fill="${c}">km/h</text>`;
 const aig=(c,l,w)=>`<g id="a"><path d="M${200-w} 214L200 ${200-l}L${200+w} 214Z" fill="${c}"/></g>`;
+/* petits cadrans : h = horloge, b = batterie estimée, g = accélération */
+const sec=(cx,cy,q,k,z)=>{const f=z.font?`font-family="${z.font}"`:'',pt=(a,d)=>{const e=(a-90)*Math.PI/180;return[cx+d*Math.cos(e),cy+d*Math.sin(e)]},tr=(a,l,w)=>`<path d="M${pt(a,q*.9)}L${pt(a,q*(.9-l))}" stroke="${z.ink}" stroke-width="${w}"/>`,tx=(a,t,c)=>{const u=pt(a,q*.55);return`<text x="${u[0]}" y="${u[1]+5}" text-anchor="middle" font-size="16" font-weight="600" fill="${c||z.ink}" ${f}>${t}</text>`},ai=(id,l,w,c)=>`<g id="${id}" data-c="${cx} ${cy}"><path d="M${cx-w} ${cy+8}L${cx} ${cy-q*l}L${cx+w} ${cy+8}Z" fill="${c}"/></g>`;
+let o=`<circle cx="${cx}" cy="${cy}" r="${q+8}" fill="url(#an)"/><circle cx="${cx}" cy="${cy}" r="${q}" fill="${z.face}"/>`;
+if(k=='h'){for(let i=0;i<12;i++)o+=tr(i*30,i%3?.12:.22,i%3?2:4);o+=ai('h1',.5,5,z.ink)+ai('h2',.78,3.5,z.ink)}
+if(k=='b'){for(let i=0;i<=8;i++)o+=tr(-120+i*30,i%4?.12:.22,i%4?2:4);o+=tx(-120,'0',z.red)+tx(0,'½')+tx(120,'1')+ai('nb',.76,4,z.nee)+`<text id="lb" x="${cx}" y="${cy+q*.82}" text-anchor="middle" font-size="14" fill="${z.ink}" ${f}>Batterie</text>`}
+if(k=='g'){for(let i=-4;i<=4;i++)o+=tr(i*25,i%4?.12:.22,i%4?2:4);o+=tx(-100,'-')+tx(0,'0')+tx(100,'+')+ai('ng',.76,4,z.nee)+`<text x="${cx}" y="${cy+q*.8}" text-anchor="middle" font-size="14" fill="${z.ink}" ${f}>Force G</text>`}
+return o+`<circle cx="${cx}" cy="${cy}" r="6" fill="${z.hub}"/>`};
+const defs=z=>`<defs><linearGradient id="an" x1="0" y1="0" x2="1" y2="1">${z.ring.map((c,i)=>`<stop offset="${i/(z.ring.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="fd"><stop offset=".5" stop-color="${z.face}"/><stop offset="1" stop-color="${z.bord}"/></radialGradient></defs>`;
+const tamb=(x,y,z)=>`<g><rect x="${x-62}" y="${y-19}" width="124" height="34" rx="4" fill="#0c0c0c" stroke="${z.ring[0]}" stroke-width="2"/><rect x="${x+37}" y="${y-17}" width="23" height="30" fill="#efe7d2"/><text id="oz" x="${x+48.5}" y="${y+7}" text-anchor="middle" font-size="23" font-weight="600" fill="#1a1a1a" font-family="ui-monospace,Consolas,monospace"></text><text id="od" x="${x+40}" y="${y+7}" text-anchor="end" font-size="23" font-weight="600" letter-spacing="9" fill="#efe7d2" font-family="ui-monospace,Consolas,monospace"></text></g>`;
+const leds=(n,xy,q)=>Array.from({length:n},(_,i)=>`<circle data-led="${i/n}" cx="${xy(i)[0]}" cy="${xy(i)[1]}" r="${q}" fill="${i<n/2?'#39e36b':i<n*.8?'#ffd21f':'#ff2d2d'}" opacity=".16"/>`).join('');
+const cadran=z=>`${defs(z)}<g class="pd">${sec(-61,215,61,z.g,z)}${sec(461,215,61,'b',z)}</g><circle cx="200" cy="200" r="197" fill="url(#an)"/><circle cx="200" cy="200" r="181" fill="${z.trim||'#0a0a0a'}"/><circle cx="200" cy="200" r="177" fill="url(#fd)"/><path d="${arc(A(130),135,169)}" fill="none" stroke="${z.red}" stroke-width="8"/>${tics(172,z.tl||18,z.pas||5,k=>k>130?z.red:z.ink,z.font?`font-family="${z.font}"`:'')}${z.od?tamb(200,262,z):''}${z.dig?'':`<g id="a"><path d="M${200-z.lw} 226L${200-z.lw*.3} ${200-z.ln}H${200+z.lw*.3}L${200+z.lw} 226Z" fill="${z.nee}"/></g><circle cx="200" cy="200" r="${z.mo||18}" fill="${z.hub}" stroke="${z.ring[0]}" stroke-width="3"/>`}${z.dig?'':num(z.od?330:322,z.od?42:56,z.num||z.ink,z.font?`font-family="${z.font}"`:'')}${z.dig?'':`<text x="200" y="${z.od?352:346}" text-anchor="middle" font-size="16" fill="${z.ink}">km/h</text>`}`;
+const CH3=['#fbfbf8','#77787a','#e9e9e6','#5d5f61'];
+const Z={
+piste:{ring:['#4c4f53','#121315','#3b3e42'],face:'#d3131b',bord:'#8d070d',ink:'#fff',red:'#ffd9d2',nee:'#fff',hub:'#141414',g:'g',lw:7,ln:150,mo:26,tl:24},
+carbone:{ring:['#2f3336','#0b0c0d','#4a4f53'],face:'#0d0f10',bord:'#050606',ink:'#f1f5f5',red:'#ff3b30',nee:'#d4ff2a',hub:'#d4ff2a',g:'g',dig:1},
+rallye:{ring:['#e8ebee','#7d858d','#f7f8f9'],face:'#101418',bord:'#050709',ink:'#fff',red:'#ff7f1f',nee:'#ff7f1f',hub:'#d9dde1',g:'g',lw:6,ln:154,mo:22,num:'#fff'},
+noyer:{ring:CH3,face:'#131211',bord:'#060505',ink:'#f3e6c6',red:'#d9523a',nee:'#f3e6c6',hub:'#1c1a18',g:'h',lw:4,ln:148,od:1,font:'Georgia,serif',tl:16},
+turquoise:{ring:CH3,face:'#fdf4dc',bord:'#e8d6ab',ink:'#17575a',red:'#c4372c',nee:'#c4372c',hub:'#e9e9e6',g:'h',lw:5,ln:146,od:1,font:'Futura,"Century Gothic",Jost,sans-serif',trim:'#17575a',pas:10,tl:20},
+vinyle:{ring:['#3a3431','#0f0d0c','#57504b'],face:'#1a1512',bord:'#0c0908',ink:'#ffb469',red:'#ff4a1f',nee:'#ff6a1a',hub:'#0c0908',g:'h',lw:6,ln:150,od:1,mo:30,tl:20}};
+const zr={ring:CH3,face:'#f6ead0',ink:'#3c1a14',red:'#b81f22',nee:'#b81f22',hub:'#77787a',font:'Georgia,serif'};
 const C={
+piste:()=>cadran(Z.piste),rallye:()=>cadran(Z.rallye),noyer:()=>cadran(Z.noyer),turquoise:()=>cadran(Z.turquoise),vinyle:()=>cadran(Z.vinyle),
+carbone:()=>cadran(Z.carbone)+`<path id="p" fill="none" stroke="#d4ff2a" stroke-width="9"/>${leds(13,i=>P(-60+i*10,112),5.5)}${num(236,96,'#fff')}${kmh(268,'#c0c6c9')}`,
+endurance:()=>`<rect x="-118" y="22" width="636" height="352" rx="34" fill="#23282e"/><rect x="-104" y="36" width="608" height="324" rx="22" fill="#030507"/>${leds(15,i=>[-60+i*37.1,66],11)}${num(250,178,'#fff')}${kmh(284,'#b9c4d0')}
+<g font-size="18" fill="#b9c4d0"><text x="-78" y="126">Trajet, km</text><text x="478" y="126" text-anchor="end">Batterie</text><text x="-78" y="216">Moyenne</text><text x="478" y="216" text-anchor="end">Force G</text></g><g font-size="44" font-weight="700"><text id="ed" x="-78" y="168" fill="#29c5ff">0,0</text><text id="eb" x="478" y="168" text-anchor="end" fill="#39e36b">--</text><text id="em" x="-78" y="258" fill="#29c5ff">0</text><text id="eg" x="478" y="258" text-anchor="end" fill="#ffd21f">0,0</text></g>
+${Array.from({length:36},(_,i)=>`<rect data-seg="${i*5}" x="${-80+i*15.6}" y="308" width="12" height="30" rx="2" fill="${i*5>=130?'#ff2d2d':i*5>=90?'#ffd21f':'#29c5ff'}" opacity=".16"/>`).join('')}`,
+ruban:()=>`${defs({...zr,bord:'#e3cf9f'})}<rect x="-124" y="40" width="648" height="150" rx="26" fill="url(#an)"/><rect x="-108" y="54" width="616" height="122" rx="16" fill="#f6ead0"/><path d="M${-80+130*3.11} 150H480" stroke="#b81f22" stroke-width="8"/>${Array.from({length:37},(_,i)=>{const k=i*5,x=-80+k*3.11,g=k%20==0;return`<path d="M${x} 146V${g?114:k%10?134:126}" stroke="#3c1a14" stroke-width="${g?4:2}"/>${g?`<text x="${x}" y="98" text-anchor="middle" font-size="27" font-weight="600" font-family="Georgia,serif" fill="${k>130?'#b81f22':'#3c1a14'}">${k}</text>`:''}`}).join('')}<g id="rb"><path d="M-80 60V170" stroke="#b81f22" stroke-width="6"/></g>${sec(-40,290,72,'h',zr)}${sec(440,290,72,'b',zr)}<rect x="96" y="212" width="208" height="150" rx="18" fill="url(#an)"/><rect x="106" y="222" width="188" height="130" rx="12" fill="#1a0d0b"/>${num(290,66,'#f6ead0','font-family="Georgia,serif"')}${tamb(200,326,{ring:CH3})}`,
 rouge:()=>`<circle cx="200" cy="200" r="190" fill="#0a0203" stroke="#4a1218" stroke-width="3"/><path d="${arc(-135,135,168)}" fill="none" stroke="#3a1015" stroke-width="22"/><path id="p" fill="none" stroke="#ff3b47" stroke-width="22"/>${tics(148,12,10,()=>'#e6c4c7')}${num(232,104,'#fff')}${kmh(262,'#e6c4c7')}`,
 route:()=>`<defs><radialGradient id="c1"><stop offset=".9" stop-color="#8d8a80"/><stop offset=".95" stop-color="#fffdf5"/><stop offset="1" stop-color="#77746b"/></radialGradient></defs><circle cx="200" cy="200" r="196" fill="url(#c1)"/><circle cx="200" cy="200" r="178" fill="#f7ecd0"/>${tics(168,18,5,k=>k>130?'#b3261e':'#2b2a22','font-family="Georgia,serif"')}<rect x="150" y="258" width="100" height="44" rx="6" fill="#22251f"/>${num(292,34,'#f7ecd0','font-family="Georgia,serif"')}${kmh(326,'#2b2a22')}${aig('#b3261e',140,6)}<circle cx="200" cy="200" r="17" fill="#2b2a22"/>`,
 circuit:()=>`<circle cx="200" cy="200" r="194" fill="#0b0c0d" stroke="#5c6167" stroke-width="6"/><circle cx="200" cy="200" r="180" fill="#f4f5f6"/><path d="${arc(A(130),135,172)}" fill="none" stroke="#ff7a1a" stroke-width="16"/>${tics(180,22,5,()=>'#14171a')}${aig('#ff5a00',150,7)}<circle cx="200" cy="200" r="58" fill="#14171a"/>${num(216,52,'#fff')}${kmh(238,'#c3c7cc')}`,
 neon:()=>`<circle cx="200" cy="200" r="186" fill="#0d0221" fill-opacity=".86"/><path d="${arc(-135,135,180)}" fill="none" stroke="#22e6ff" stroke-width="4"/>${tics(170,16,10,k=>k>130?'#ff4fd8':'#22e6ff')}<path id="p" fill="none" stroke="#ff4fd8" stroke-width="9"/>${num(230,100,'#fff')}${kmh(262,'#22e6ff')}`,
 mer:()=>`<circle cx="200" cy="200" r="188" fill="#04283d" fill-opacity=".9" stroke="#fff" stroke-width="5"/>${tics(176,14,10,()=>'#fff')}${num(290,52,'#ffd166')}${kmh(314,'#bfe0ea')}${aig('#ffd166',146,8)}<circle cx="200" cy="200" r="15" fill="#fff"/>`,
 clair:()=>`${num(226,190,'#14171a')}${kmh(266,'#50575e')}<path d="M20 310H380" stroke="#cfd3d7" stroke-width="14"/><path id="lg" d="" stroke="#d3202c" stroke-width="14"/>${[0,60,120,180].map(k=>`<text x="${20+k*2}" y="345" text-anchor="${k?k==180?'end':'middle':'start'}" font-size="18" fill="#50575e">${k}</text>`).join('')}`};
-const rayon={rouge:168,neon:180};
-function style(s){if(!C[s])s='rouge';R.style=s;ecrire('reglages',R);document.body.dataset.s=s;$('cad').innerHTML=C[s]();vf=null;boutons()}
-function boutons(){$('sty').innerHTML=Object.entries(S).map(([k,n])=>`<button class="b ${R.style==k?'on':''}" data-st="${k}" aria-pressed="${R.style==k}">${n}</button>`).join('')+(gps?'':`<label id="demo" for="vd">Vitesse de démo <input id="vd" type="range" min="0" max="180" value="${cible}"></label>`)}
+const rayon={rouge:168,neon:180,carbone:150};
+function style(s){if(!C[s])s='rouge';R.style=s;ecrire('reglages',R);document.body.dataset.s=s;$('cad').innerHTML=C[s]();vf=null;ledN=-1;cadre();annexes();boutons()}
+let gf=0,vp=0,ledN=-1;
+function cadre(){const k=R.style,l=PLEIN.test(k)||LARGE.test(k)&&!document.body.classList.contains('m')&&innerWidth>820;$('cad').setAttribute('viewBox',l?'-130 0 660 400':'0 0 400 400');$('cad').classList.toggle('et',!l);document.body.classList.toggle('w',LARGE.test(k)||PLEIN.test(k))}
+const tour=(i,a)=>{const e=$(i);if(e)e.setAttribute('transform',`rotate(${a} ${e.dataset.c})`)},mets=(i,t)=>{const e=$(i);if(e&&e.textContent!==t)e.textContent=t};
+function annexes(){const n=new Date(),q=cur(),b=B.ok?bat():0;tour('h1',n.getHours()%12*30+n.getMinutes()/2);tour('h2',n.getMinutes()*6);tour('nb',-120+b*2.4);mets('lb',B.ok?'Batterie':'À saisir');const o=String(Math.floor(q.km*10+1e-6)%1e5).padStart(5,'0');mets('od',o.slice(0,4));mets('oz',o[4]);mets('ed',nf(q.km,1));mets('eb',B.ok?nf(b)+' %':'--');mets('em',nf(q.s>5?q.km/q.s*3600:0));mets('eg',nf(Math.abs(gf)<.05?0:gf,1))}
+function galerie(){$('gal').innerHTML=FAM.map(([t,l])=>`<h3>${t}</h3><div>`+l.map(k=>{let g=C[k]().replace(/id="(\w+)"/g,`id="g-${k}-$1"`).replace(/url\(#(\w+)\)/g,`url(#g-${k}-$1)`);return`<button class="b" data-st="${k}" aria-pressed="${R.style==k}"><svg viewBox="${PLEIN.test(k)||LARGE.test(k)?'-130 0 660 400':'0 0 400 400'}" aria-hidden="true">${g}</svg>${S[k]}</button>`}).join('')+'</div>').join('');for(const k in S){const e=i=>$(`g-${k}-${i}`);if(e('n'))e('n').textContent='90';e('a')?.setAttribute('transform','rotate(0 200 200)');e('p')?.setAttribute('d',arc(-135,0,rayon[k]));e('lg')?.setAttribute('d','M20 310H200');e('rb')?.setAttribute('transform','translate(280 0)');if(e('od')){e('od').textContent='0000';e('oz').textContent='0'}}}
+const ORD=FAM.flatMap(f=>f[1]);
+function boutons(){$('sty').innerHTML=`<button class="b" data-pas="-1" aria-label="Style précédent">‹</button><button class="b on" data-e="styles">${S[R.style]} : changer</button><button class="b" data-pas="1" aria-label="Style suivant">›</button>`+(gps?'':`<label id="demo" for="vd">Vitesse de démo <input id="vd" type="range" min="0" max="180" value="${cible}"></label>`)}
 function aiguille(){const r=Math.round(v);if(vf!==null&&Math.abs(vf-v)<.05)return;vf=v;$('n').textContent=r;$('cad').setAttribute('aria-label',`Vitesse : ${r} km/h`);
-$('a')?.setAttribute('transform',`rotate(${A(v)} 200 200)`);const p=$('p');if(p)p.setAttribute('d',v<.5?'':arc(-135,A(v),rayon[R.style]));$('lg')?.setAttribute('d',v<.5?'':`M20 310H${20+Math.min(v,MAX)*2}`)}
+$('a')?.setAttribute('transform',`rotate(${A(v)} 200 200)`);const p=$('p');if(p)p.setAttribute('d',v<.5?'':arc(-135,A(v),rayon[R.style]));$('rb')?.setAttribute('transform',`translate(${Math.min(v,MAX)*3.11} 0)`);if($('cad').querySelector('[data-led]')){const f=v/R.alerte,m=Math.round(v*10);if(m!=ledN){ledN=m;for(const e of $('cad').querySelectorAll('[data-led]'))e.setAttribute('opacity',f>+e.dataset.led+.03?1:.16);for(const e of $('cad').querySelectorAll('[data-seg]'))e.setAttribute('opacity',v>+e.dataset.seg+.5?1:.16)}}$('lg')?.setAttribute('d',v<.5?'':`M20 310H${20+Math.min(v,MAX)*2}`)}
 
 /* ---------- décor animé ---------- */
 const cv=$('fond'),x=cv.getContext('2d');let W=0,Hh=0,ph=0;
 const taille=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;cv.width=W*d;cv.height=Hh*d;x.setTransform(d,0,0,d,0,0);decor()};
 const deg=(...c)=>{const g=x.createLinearGradient(0,0,0,Hh);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));x.fillStyle=g;x.fillRect(0,0,W,Hh)};
 function route(c1,c2,hz){const y=Hh*hz;x.fillStyle=c1;x.beginPath();x.moveTo(W/2-12,y);x.lineTo(W/2+12,y);x.lineTo(W*.95,Hh);x.lineTo(W*.05,Hh);x.fill();x.fillStyle=c2;for(let i=0;i<9;i++){const a=((i+ph)%9)/9,b=a+.045,f=q=>q*q*q,ya=y+(Hh-y)*f(a),yb=y+(Hh-y)*f(b),wa=1+9*f(a),wb=1+9*f(b);x.beginPath();x.moveTo(W/2-wa,ya);x.lineTo(W/2+wa,ya);x.lineTo(W/2+wb,yb);x.lineTo(W/2-wb,yb);x.fill()}}
+/* matières dessinées : carbone, bois, tôle, vinyle */
+const alea=n=>{let q=n;return()=>(q=(q*16807)%2147483647)/2147483647};
+const carb=(a,b,c)=>{x.fillStyle=a;x.fillRect(0,0,W,Hh);for(let i=0;i<W/10+1;i++)for(let j=0;j<Hh/10+1;j++){x.fillStyle=(i+j)%2?b:c;x.fillRect(i*10,j*10,9,(i+j)%2?9:5)}const g=x.createRadialGradient(W/2,Hh*.4,0,W/2,Hh*.4,W*.7);g.addColorStop(0,'rgba(255,255,255,.1)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,Hh)};
+const cout=(y,c)=>{x.strokeStyle=c;x.lineWidth=3;x.setLineDash([13,8]);x.beginPath();x.moveTo(0,y);x.quadraticCurveTo(W/2,y-34,W,y);x.stroke();x.setLineDash([])};
+const cuir=(c,o,y0,y1)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,y0);x.quadraticCurveTo(W/2,y0-34,W,y0);x.lineTo(W,y1);x.lineTo(0,y1);x.fill();const a=alea(7);x.fillStyle=o;for(let i=0;i<W*(y1-y0)/160;i++)x.fillRect(a()*W,y0+a()*(y1-y0),2,1)};
+const chr=(y,h)=>{const g=x.createLinearGradient(0,y,0,y+h);['#fff','#8a8d90','#f3f3f1','#4d5053'].forEach((c,i)=>g.addColorStop(i/3,c));x.fillStyle=g;x.fillRect(0,y,W,h)};
 const F={
+piste(){carb('#0c0d0e','#1f2225','#16181a');cuir('#7d0c12','rgba(0,0,0,.25)',Hh*.8,Hh);cout(Hh*.8+13,'#ffd9d2')},
+carbone(){carb('#0a0b0c','#1d2022','#141618');x.fillStyle='#d4ff2a';x.beginPath();x.moveTo(0,Hh*.86);x.lineTo(W*.3,Hh*.86);x.lineTo(W*.34,Hh*.8);x.lineTo(W*.66,Hh*.8);x.lineTo(W*.7,Hh*.86);x.lineTo(W,Hh*.86);x.lineTo(W,Hh*.87);x.lineTo(W*.704,Hh*.87);x.lineTo(W*.664,Hh*.81);x.lineTo(W*.336,Hh*.81);x.lineTo(W*.296,Hh*.87);x.lineTo(0,Hh*.87);x.fill()},
+endurance(){carb('#050709','#12161b','#0c0f13')},
+rallye(){deg('#1a4aa8','#0f2f70','#0b2350');x.fillStyle='#f4f6fa';x.fillRect(W/2-150,0,110,Hh);x.fillRect(W/2+40,0,110,Hh);x.fillStyle='#ff7f1f';x.fillRect(W/2-34,0,8,Hh);x.fillRect(W/2+26,0,8,Hh)},
+noyer(){deg('#7a431f','#5d2f13','#6e3a19','#2c150a');const a=alea(11);for(let i=0;i<Hh/3.2;i++){const y=i*3.2+a()*4,m=6+a()*16,f=a()*6;x.strokeStyle=a()>.5?`rgba(38,14,3,${.12+a()*.3})`:`rgba(214,140,78,${a()*.2})`;x.lineWidth=1+a()*2.6;x.beginPath();for(let k=0;k<=W+24;k+=24)x.lineTo(k,y+Math.sin(k/210+f*.12+i*.022)*m+Math.sin(k/67+i*.05)*3);x.stroke()}const g=x.createLinearGradient(0,0,0,Hh*.5);g.addColorStop(0,'rgba(255,225,180,.28)');g.addColorStop(1,'rgba(255,225,180,0)');x.fillStyle=g;x.fillRect(0,0,W,Hh*.5);cuir('#1d0f09','rgba(255,220,180,.05)',Hh*.86,Hh);chr(Hh*.835,0)},
+turquoise(){deg('#5fc4bd','#2f9c98','#1d7f7e','#0f5b5d');x.fillStyle='#f7ecd0';x.beginPath();x.moveTo(0,Hh*.6);x.quadraticCurveTo(W/2,Hh*.5,W,Hh*.6);x.lineTo(W,Hh);x.lineTo(0,Hh);x.fill();for(let i=0;i<3;i++)chr(Hh*.76+i*15,7);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,Hh*.13,W,5)},
+ruban(){deg('#b3222b','#8c1820','#4a1015');chr(Hh*.12,6);chr(Hh*.78,14);x.fillStyle='rgba(255,255,255,.14)';x.fillRect(0,Hh*.12+6,W,26);cuir('#f0e0bd','rgba(80,40,20,.12)',Hh*.85,Hh);cout(Hh*.85+13,'#8c1820')},
+vinyle(){x.fillStyle='#2a1b12';x.fillRect(0,0,W,Hh);cuir('#3a2518','rgba(0,0,0,.3)',0,Hh);['#8c3b12','#d8641c','#f3a03a','#f6d08a'].forEach((c,i)=>{x.strokeStyle=c;x.lineWidth=22;x.beginPath();x.moveTo(-20,Hh*.62+i*22);x.lineTo(W*.42,Hh*.62+i*22);x.quadraticCurveTo(W*.62,Hh*.62+i*22,W*.72,Hh*.4+i*22);x.quadraticCurveTo(W*.8,Hh*.2+i*22,W+20,Hh*.2+i*22);x.stroke()});cout(Hh*.12+20,'#c99b6b')},
 rouge(){deg('#050102','#3d0a11','#120507');route('#0d0305','#ff3b47',.45)},
 route(){deg('#f0b765','#d98a4e','#2b5b45','#12372f');x.fillStyle='#1c4a3c';x.beginPath();x.moveTo(0,Hh*.5);for(let i=0;i<=W;i+=20)x.lineTo(i,Hh*(.42+.045*Math.sin(i/170)+.025*Math.sin(i/61)));x.lineTo(W,Hh);x.lineTo(0,Hh);x.fill();route('#22302b','#fff1cc',.47)},
 circuit(){x.fillStyle='#1b1d20';x.fillRect(0,0,W,Hh);x.fillStyle='#24272b';for(let i=0;i<W/14;i++)for(let j=i%2;j<Hh/14;j+=2)x.fillRect(i*14,j*14,14,14);x.fillStyle='#ff7a1a';x.fillRect(W*.5-46,0,30,Hh);x.fillRect(W*.5-4,0,50,Hh)},
@@ -164,7 +224,7 @@ const decor=()=>F[R.style]();
 const calme=matchMedia('(prefers-reduced-motion:reduce)');let av=0,ds='';
 function boucle(t){const dt=Math.min((t-av)/1000,.1);av=t;v+=(cible-v)*Math.min(1,dt*3);if(Math.abs(cible-v)<.05)v=cible;
 if(!gps&&v>3){demoVa(v*dt/3600);D.km+=v*dt/3600;D.s+=dt;D.max=Math.max(D.max,v)}
-aiguille();const bouge=v>1&&!calme.matches&&ecran=='pilotage'&&!document.body.classList.contains('m')&&!/circuit|clair/.test(R.style);if(bouge)ph=(ph+dt*v/45)%1260;if(bouge||ds!==R.style){ds=R.style;decor()}requestAnimationFrame(boucle)}
+aiguille();if(dt>0){gf+=((v-vp)/35.3/dt-gf)*Math.min(1,dt);vp=v;tour('ng',Math.max(-100,Math.min(100,gf*200)))}const bouge=v>1&&!calme.matches&&ecran=='pilotage'&&!document.body.classList.contains('m')&&/rouge|route|neon|mer/.test(R.style);if(bouge)ph=(ph+dt*v/45)%1260;if(bouge||ds!==R.style){ds=R.style;decor()}requestAnimationFrame(boucle)}
 
 /* ---------- GPS ---------- */
 const hav=(a,b)=>{const r=Math.PI/180,s=Math.sin((b.la-a.la)*r/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin((b.lo-a.lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
@@ -244,7 +304,7 @@ $('bst').onclick=arreter;$('zp').onclick=()=>zoom(1);$('zm').onclick=()=>zoom(-1
 function zoom(d){if(V.suivi){V.z=Math.max(-8,Math.min(3,V.z+d));cadrer(false)}else V.m?.setZoom(V.m.getZoom()+d)}
 $('bre').onclick=()=>{V.suivi=true;V.z=0;$('bre').hidden=true;cadrer(false)};
 $('bn').onclick=()=>{R.nord=!R.nord;ecrire('reglages',R);fond();cadrer(false)};$('bj2').onclick=()=>{R.nuit=!R.nuit;ecrire('reglages',R);fond()};
-function vue(on){document.body.classList.toggle('m',on);$('zc').hidden=!on;$('bcarte').textContent=on?'Compteur seul':'Afficher la carte';$('bcarte').setAttribute('aria-pressed',on);R.carte=on;ecrire('reglages',R);if(on){fond();resume();
+function vue(on){document.body.classList.toggle('m',on);$('zc').hidden=!on;$('bcarte').textContent=on?'Compteur seul':'Afficher la carte';$('bcarte').setAttribute('aria-pressed',on);R.carte=on;ecrire('reglages',R);cadre();if(on){fond();resume();
  if(/claude/.test(location.hostname)){$('carte').innerHTML='<p>La carte ne peut pas s’afficher dans l’aperçu Claude. Ouvre cevapizza11.github.io/trajet/cockpit/</p>';return}
  chargerCarte().then(()=>{V.m?.invalidateSize();cadrer(false);if(V.dest&&!V.r&&V.pos)itineraire()})}}
 $('bcarte').onclick=()=>{const on=!document.body.classList.contains('m');if(ecran!='pilotage')aller('pilotage');vue(on)};
@@ -253,7 +313,7 @@ $('bcarte').onclick=()=>{const on=!document.body.classList.contains('m');if(ecra
 const duree=s=>s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0');
 const bat=()=>Math.max(0,B.pct-B.km*R.conso/1000/R.cap*100);
 const kwh=k=>k*R.conso/1000,carte=(a,b)=>`<div><small>${a}</small><b class="gros">${b}</b></div>`;
-function maj(){const n=new Date(),q=cur();$('h').textContent=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('nom').textContent=R.nom;
+function maj(){annexes();const n=new Date(),q=cur();$('h').textContent=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('nom').textContent=R.nom;
 $('d').textContent=nf(q.km,1);$('t').textContent=duree(q.s);$('m').textContent=nf(q.s>5?q.km/q.s*3600:0);
 const b=bat();$('ba').textContent=B.ok?nf(b)+' %':'à saisir';$('au').textContent=B.ok?'≈ '+nf(b/100*R.cap/R.conso*1000)+' km':'dans Recharge';$('bj').style.width=(B.ok?b:0)+'%';
 $('ca').textContent=capD==null?'--':['N','NE','E','SE','S','SO','O','NO'][Math.round(capD/45)%8];$('al').textContent=alt==null?'':nf(alt)+' m';
@@ -263,8 +323,8 @@ if(ecran=='trajet'){const e=kwh(q.km)*R.prix,f=q.km*R.litres/100*R.essence;$('tr
 voir()}
 const ONG={pilotage:'Pilotage',trajet:'Trajet',recharge:'Recharge',raccourcis:'Raccourcis',reglages:'Réglages'};
 let av0=null;
-let vu='';function voir(){const e=gps&&v>8&&/rec|rac|reg/.test(ecran)?'verrou':ecran;if(e==vu)return;vu=e;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=e}
-function aller(e){if(e=='reglages'&&/trajet|recharge/.test(ecran)){$('ret').dataset.e=ecran;$('ret').textContent='Retour à '+ONG[ecran];$('ret').hidden=false}else if(e!='reglages')$('ret').hidden=true;ecran=e;$('nav').innerHTML=Object.entries(ONG).map(([k,n])=>`<button class="b ${k==e?'on':''}" data-e="${k}" ${k==e?'aria-current="page"':''}>${n}</button>`).join('');if(e=='recharge'){$('bp').value=Math.round(bat());$('r1').value=Math.min(99,Math.round(bat()));if(+$('r2').value<=+$('r1').value)$('r2').value=Math.max(80,Math.min(100,+$('r1').value+10));calc()}histo();maj();scrollTo(0,0);if(e=='pilotage')setTimeout(()=>{V.m?.invalidateSize();cadrer(false)},0)}
+let vu='';function voir(){const e=gps&&v>8&&/rec|rac|reg|sty/.test(ecran)?'verrou':ecran;if(e==vu)return;vu=e;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=e}
+function aller(e){if(e=='styles')galerie();if(e=='reglages'&&/trajet|recharge/.test(ecran)){$('ret').dataset.e=ecran;$('ret').textContent='Retour à '+ONG[ecran];$('ret').hidden=false}else if(e!='reglages')$('ret').hidden=true;ecran=e;$('nav').innerHTML=Object.entries(ONG).map(([k,n])=>`<button class="b ${k==e?'on':''}" data-e="${k}" ${k==e?'aria-current="page"':''}>${n}</button>`).join('');if(e=='recharge'){$('bp').value=Math.round(bat());$('r1').value=Math.min(99,Math.round(bat()));if(+$('r2').value<=+$('r1').value)$('r2').value=Math.max(80,Math.min(100,+$('r1').value+10));calc()}histo();maj();scrollTo(0,0);if(e=='pilotage')setTimeout(()=>{V.m?.invalidateSize();cadrer(false)},0)}
 function histo(){$('hist').innerHTML=H.length?H.map(h=>`<div class="l"><b>${new Date(h.debut).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b><span>${nf(h.km,1)} km</span><span>${duree(h.s)}</span><span>max ${nf(h.max)} km/h</span></div>`).join(''):'<p>Aucun trajet enregistré. Les trajets en mode démo ne sont pas gardés.</p>'}
 /* puissance maximale acceptée selon le niveau de batterie (approximation) */
 const CB=[[0,120],[10,165],[20,160],[30,135],[40,115],[50,100],[60,85],[70,70],[80,50],[90,30],[100,8]];
@@ -274,12 +334,13 @@ function calc(){const a=+$('r1').value,b=+$('r2').value,k=+$('rp').value,p=+$('r
 const e=(b-a)/100*R.cap;let s=a,h=0;while(s<100&&h<1200){h+=R.cap*.005/Math.min(k,pmax(s))*3600;s+=.5}
 $('rr').innerHTML=carte('Temps de charge',duree(temps(a,b,k)))+carte('Coût',nf(e*p,2)+' €')+carte('Autonomie gagnée','≈ '+nf(e/R.conso*1000)+' km')+carte('En 20 minutes',`${nf(a)} → ${nf(Math.min(100,s))} %`)}
 const liens=()=>$('liens').innerHTML=LI.map((l,i)=>`<div><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a><button data-x="${i}" aria-label="Supprimer ${esc(l[0])}">×</button></div>`).join('');
-const regles=()=>$('regles').textContent=`1. Alerte visuelle au-dessus de ${R.alerte} km/h. 2. Recharge, Raccourcis et Réglages bloqués au-dessus de 8 km/h en mode GPS. 3. Vitesse remise à zéro après 8 secondes sans signal GPS. 4. Positions précises à moins de 80 m seulement. 5. Météo actualisée toutes les 15 minutes. 6. Après 3 heures sans rouler, un nouveau trajet démarre à la prochaine ouverture et l'ancien est enregistré. 7. 50 derniers trajets conservés. 8. Choix d'une destination bloqué au-dessus de 8 km/h en mode GPS. 9. Itinéraire recalculé après 3 positions à plus de 80 m du tracé, au plus toutes les 30 secondes. 10. Arrivée annoncée à moins de 60 m. 11. Zoom de la carte selon la vitesse : proche jusqu'à 60 km/h, moyen jusqu'à 100 km/h, large au-delà. 12. 8 dernières destinations conservées.`;
+const regles=()=>$('regles').textContent=`1. Alerte visuelle au-dessus de ${R.alerte} km/h. 2. Recharge, Raccourcis, Réglages et choix des cockpits bloqués au-dessus de 8 km/h en mode GPS. 3. Vitesse remise à zéro après 8 secondes sans signal GPS. 4. Positions précises à moins de 80 m seulement. 5. Météo actualisée toutes les 15 minutes. 6. Après 3 heures sans rouler, un nouveau trajet démarre à la prochaine ouverture et l'ancien est enregistré. 7. 50 derniers trajets conservés. 8. Choix d'une destination bloqué au-dessus de 8 km/h en mode GPS. 9. Itinéraire recalculé après 3 positions à plus de 80 m du tracé, au plus toutes les 30 secondes. 10. Arrivée annoncée à moins de 60 m. 11. Zoom de la carte selon la vitesse : proche jusqu'à 60 km/h, moyen jusqu'à 100 km/h, large au-delà. 12. 8 dernières destinations conservées.`;
 
 /* ---------- actions ---------- */
 $('bmode').onclick=()=>mode(!gps);
 $('bfull').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>{$('etat').textContent='Plein écran non disponible ici'})};
-$('sty').onclick=e=>{const b=e.target.closest('[data-st]');if(b)style(b.dataset.st)};
+$('sty').onclick=e=>{const b=e.target.closest('[data-pas]');if(b){const n=ORD.length;style(ORD[(ORD.indexOf(R.style)+ +b.dataset.pas+n)%n])}};
+$('gal').onclick=e=>{const b=e.target.closest('[data-st]');if(b){style(b.dataset.st);aller('pilotage')}};
 $('sty').oninput=e=>{if(e.target.id=='vd')cible=+e.target.value};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)aller(b.dataset.e)});
 $('fin').onclick=()=>{if(gps){if(T.km>.1){H=[T,...H].slice(0,50);ecrire('histo',H)}T=vide();ecrire('trajet',T)}else D=vide();histo();maj()};
@@ -291,7 +352,7 @@ $('liens').onclick=e=>{const b=e.target.closest('[data-x]');if(b){LI.splice(+b.d
 $('rf').innerHTML=CH.map(([k,n])=>`<label>${n}<input id="f-${k}" ${k=='nom'?'maxlength="30"':'type="number" step="any" min="0" inputmode="decimal"'} value="${esc(R[k])}"></label>`).join('');
 $('rf').oninput=e=>{const k=e.target.id.slice(2),w=k=='nom'?e.target.value:+e.target.value;if(k!='nom'&&!(w>0))return;R[k]=w;ecrire('reglages',R);if(k=='borne')$('rx').value=w;regles();maj()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gps)veille()});
-addEventListener('resize',()=>{taille();V.m?.invalidateSize()});
+addEventListener('resize',()=>{cadre();taille();V.m?.invalidateSize()});
 $('r2').value=80;$('rx').value=R.borne;
 style(R.style);taille();liens();regles();aller('pilotage');mode(lire('gps',false));if(R.carte)vue(true);
 setInterval(maj,500);setInterval(()=>{if(gps){if(v>3||!T.fin)T.fin=Date.now();ecrire('trajet',T);ecrire('batterie',B)}},5000);
