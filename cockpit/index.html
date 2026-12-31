@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon cockpit Model 3</title>
+<meta name="claude:search" content="Tableau de bord plein écran pour le navigateur d'une Tesla Model 3 : compteur de vitesse GPS avec six styles, suivi de trajet, batterie estimée, calcul de recharge, raccourcis et réglages. Un mode démo fait vivre le compteur à l'arrêt.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#120507;--ink:#fff;--dim:#d3b9bc;--acc:#ff3b47;--on:#fff;--pan:rgba(20,8,10,.72);--line:rgba(255,255,255,.16);color-scheme:dark}
+body[data-s=route]{--bg:#12372f;--ink:#fff6df;--dim:#c9d6c2;--acc:#e9b44c;--on:#1d1a10;--pan:rgba(8,38,31,.76)}
+body[data-s=circuit]{--bg:#1b1d20;--ink:#fff;--dim:#c3c7cc;--acc:#ff7a1a;--on:#1a0d00;--pan:rgba(18,20,23,.8)}
+body[data-s=neon]{--bg:#170632;--ink:#fff;--dim:#cdbdf0;--acc:#ff4fd8;--on:#24002a;--pan:rgba(24,6,54,.74)}
+body[data-s=mer]{--bg:#04334d;--ink:#fff;--dim:#bfe0ea;--acc:#ffd166;--on:#1c2b30;--pan:rgba(2,38,58,.74)}
+body[data-s=clair]{--bg:#f2f3f4;--ink:#14171a;--dim:#50575e;--acc:#d3202c;--on:#fff;--pan:rgba(255,255,255,.9);--line:rgba(0,0,0,.15);color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.b{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--pan);font-weight:600}
+.b.on,.b.go{background:var(--acc);color:var(--on);border-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}p{margin:0 0 12px;max-width:68ch}small{font-size:14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="rouge">
+<style>
+#fond{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:var(--pan)}
+#h{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ti{margin-right:auto;line-height:1.2}.ti b{display:block}
+</style>
+<canvas id="fond" aria-hidden="true"></canvas>
+<header><span id="h">--:--</span><div class="ti"><b id="nom">Ma Model 3</b><small id="ver">v.31/12/2026 11:17</small></div>
+<button class="b" id="bmode">Activer le GPS</button><button class="b" id="bfull">Plein écran</button></header>
+<main>
+<style>
+main{padding:10px 20px 14px;display:grid}
+section{width:100%;max-width:1240px;margin:0 auto}
+#pilotage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:center}
+.col{display:grid;gap:12px}
+.k{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.k span{display:block;color:var(--dim);font-size:15px}.k b{font-size:30px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.k i{font-style:normal;font-size:16px;font-weight:500;color:var(--dim)}
+.jauge{height:10px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.jauge div{height:100%;background:var(--acc)}
+#cad{display:block;width:100%;height:min(57dvh,640px)}
+#etat{width:fit-content;margin:4px auto 0;padding:3px 14px;border-radius:10px;background:var(--pan);text-align:center}
+#etat.al{color:var(--on);background:var(--acc);border-radius:10px;font-weight:700}
+#sty{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#demo{display:flex;gap:12px;align-items:center;flex-basis:100%;justify-content:center}#vd{width:min(340px,50vw);height:44px;accent-color:var(--acc)}
+@media(max-width:820px){#pilotage{grid-template-columns:1fr 1fr;gap:12px}.milieu{grid-column:1/-1;order:-1}#cad{height:min(92vw,50dvh)}.k b{font-size:24px}main{padding-inline:14px}header{padding-inline:14px}header .b{flex:1 1 140px}.ti{flex:1 1 45%}.col{align-self:start}}
+</style>
+<section id="pilotage">
+<div class="col"><div class="k"><span>Distance</span><b id="d">0,0</b> <i>km</i></div><div class="k"><span>Temps de conduite</span><b id="t">0 min</b></div><div class="k"><span>Moyenne</span><b id="m">0</b> <i>km/h</i></div></div>
+<div class="milieu"><svg id="cad" viewBox="0 0 400 400" role="img" aria-label="Compteur de vitesse"></svg><div id="etat" role="status"></div></div>
+<div class="col"><div class="k"><span>Batterie estimée</span><b id="ba">--</b> <i id="au"></i><div class="jauge"><div id="bj"></div></div></div><div class="k"><span>Dehors</span><b id="me">--</b> <i id="mt"></i></div><div class="k"><span>Cap et altitude</span><b id="ca">--</b> <i id="al"></i></div></div>
+<div id="sty"></div>
+</section>
+
+<style>
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:22px;align-self:start}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+label{display:grid;gap:4px;font-size:15px}input:not([type=range]),select{min-height:48px;width:100%;padding:0 12px;font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.gros{font-size:44px;font-weight:700;line-height:1.1;display:block}
+.rg{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.l{display:flex;flex-wrap:wrap;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}.l b{flex:1 1 200px}
+#liens{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+#liens div{display:flex}#liens a{flex:1;min-height:84px;display:grid;place-items:center;text-align:center;padding:8px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+#liens button{border:0;background:none;min-width:44px;font-size:22px}
+</style>
+<section id="trajet" class="pan" hidden><h2>Trajet en cours</h2><div class="g" id="tr"></div>
+<div class="rg"><button class="b go" id="fin">Terminer et enregistrer</button><button class="b" id="zero">Remettre à zéro</button></div>
+<h2>Derniers trajets</h2><div id="hist"></div></section>
+
+<section id="recharge" class="pan" hidden><h2>Ma batterie</h2>
+<p>La page ne peut pas lire la batterie de la voiture. Recopie le pourcentage affiché par ta Tesla : il baisse ensuite selon les kilomètres parcourus.</p>
+<div class="g"><label>Batterie affichée (%)<input id="bp" type="number" min="0" max="100" inputmode="numeric"></label><div><br><button class="b go" id="bok">Mettre à jour</button></div></div>
+<h2>Calcul de recharge</h2><div class="g"><label>De (%)<input id="r1" type="number" min="0" max="99"></label><label>À (%)<input id="r2" type="number" min="1" max="100"></label><label>Puissance de la borne (kW)<select id="rp"><option>7<option>11<option>50<option selected>100<option>150<option>250</select></label><label>Prix (€/kWh)<input id="rx" type="number" step="0.01" min="0"></label></div>
+<div class="g" id="rr"></div><small>Durées approximatives : la vitesse de charge réelle dépend du froid, de la borne et de la batterie.</small></section>
+
+<section id="raccourcis" class="pan" hidden><h2>Raccourcis</h2><div id="liens"></div>
+<div class="g" style="margin-top:20px"><label>Nom<input id="ln"></label><label>Adresse<input id="lu" type="url" placeholder="https://"></label><div><br><button class="b go" id="lok">Ajouter</button></div></div><small id="lm" role="status"></small></section>
+
+<section id="reglages" class="pan" hidden><h2>Réglages</h2><div class="g" id="rf"></div>
+<h2>Règles actives</h2><p id="regles"></p><h2>Ce qui est réel, ce qui est estimé</h2>
+<p>Réel : vitesse, distance, cap et altitude (GPS), température extérieure (Open-Meteo). Estimé : batterie, autonomie, coût et temps de recharge. Le compteur de la voiture reste la référence.</p>
+<p>Tes trajets et réglages restent dans ce navigateur. Seule ta position arrondie à environ 1 km est envoyée à Open-Meteo pour la météo.</p></section>
+<section id="verrou" class="pan" hidden><h2>Disponible à l'arrêt</h2><p>Cet écran s'ouvre quand la voiture est arrêtée.</p></section>
+</main>
+<style>nav{position:sticky;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}nav .b{flex:0 1 170px;padding:0 6px}@media(max-width:600px){nav{gap:4px;padding:8px 6px}nav .b{font-size:13px;padding:0 2px;flex:1 1 auto}}</style>
+<nav id="nav" aria-label="Écrans"></nav>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(n,p=0)=>n.toLocaleString('fr-FR',{minimumFractionDigits:p,maximumFractionDigits:p});
+const lire=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('cockpit.'+k));return v??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem('cockpit.'+k,JSON.stringify(v))}catch{}};
+const DEF={nom:'Ma Model 3',alerte:130,cap:57.5,conso:150,prix:.25,borne:.45,litres:7,essence:1.8,style:'rouge'};
+const R={...DEF,...lire('reglages',{})};
+const CH=[['nom','Nom de la voiture'],['alerte','Alerte de vitesse (km/h)'],['cap','Batterie utile (kWh)'],['conso','Consommation moyenne (Wh/km)'],['prix','Électricité maison (€/kWh)'],['borne','Électricité borne (€/kWh)'],['litres','Voiture essence comparée (L/100 km)'],['essence','Prix essence (€/L)']];
+const vide=()=>({km:0,s:0,max:0,debut:Date.now()});
+let T={...vide(),...lire('trajet',{})},D=vide(),B=lire('batterie',{pct:80,km:0,ok:false}),H=lire('histo',[]);
+if(T.fin&&Date.now()-T.fin>108e5){if(T.km>.1){H=[T,...H].slice(0,50);ecrire('histo',H)}T=vide()}
+let L=lire('liens',[['Trajet Model 3','https://cevapizza11.github.io/trajet/'],['Google Maps','https://www.google.com/maps'],['Waze','https://www.waze.com/live-map'],['A Better Routeplanner','https://abetterrouteplanner.com'],['YouTube','https://www.youtube.com'],['Netflix','https://www.netflix.com']]);
+let gps=false,watch=null,cible=0,v=0,capD=null,alt=null,last=null,recu=0,ecran='pilotage',meteoT=0,wl=null,erreur='',vf=null;
+const cur=()=>gps?T:D;
+
+/* ---------- cadrans ---------- */
+const S={rouge:'Nuit rouge',route:'Grand-route',circuit:'Circuit',neon:'Néon',mer:'Méditerranée',clair:'Épuré'},MAX=180;
+const A=k=>-135+270*Math.min(k,MAX)/MAX,P=(a,r)=>{const x=(a-90)*Math.PI/180;return[200+r*Math.cos(x),200+r*Math.sin(x)]};
+const arc=(a,b,r)=>{const p=P(a,r),q=P(b,r);return`M${p}A${r} ${r} 0 ${b-a>180?1:0} 1 ${q}`};
+const tics=(r,g,p,c,f='')=>{let o='';for(let k=0;k<=MAX;k+=p){const G=k%20==0,a=A(k),i=P(a,r-(G?g:g/2)),j=P(a,r);o+=`<path d="M${i}L${j}" stroke="${c(k)}" stroke-width="${G?4:2}"/>`;if(G){const n=P(a,r-g-20);o+=`<text x="${n[0]}" y="${n[1]+7}" text-anchor="middle" font-size="20" font-weight="600" fill="${c(k)}" ${f}>${k}</text>`}}return o};
+const num=(y,t,c,f='')=>`<text id="n" x="200" y="${y}" text-anchor="middle" font-size="${t}" font-weight="700" fill="${c}" ${f}>0</text>`;
+const kmh=(y,c)=>`<text x="200" y="${y}" text-anchor="middle" font-size="18" fill="${c}">km/h</text>`;
+const aig=(c,l,w)=>`<g id="a"><path d="M${200-w} 214L200 ${200-l}L${200+w} 214Z" fill="${c}"/></g>`;
+const C={
+rouge:()=>`<circle cx="200" cy="200" r="190" fill="#0a0203" stroke="#4a1218" stroke-width="3"/><path d="${arc(-135,135,168)}" fill="none" stroke="#3a1015" stroke-width="22"/><path id="p" fill="none" stroke="#ff3b47" stroke-width="22"/>${tics(148,12,10,()=>'#e6c4c7')}${num(232,104,'#fff')}${kmh(262,'#e6c4c7')}`,
+route:()=>`<defs><radialGradient id="c1"><stop offset=".9" stop-color="#8d8a80"/><stop offset=".95" stop-color="#fffdf5"/><stop offset="1" stop-color="#77746b"/></radialGradient></defs><circle cx="200" cy="200" r="196" fill="url(#c1)"/><circle cx="200" cy="200" r="178" fill="#f7ecd0"/>${tics(168,18,5,k=>k>130?'#b3261e':'#2b2a22','font-family="Georgia,serif"')}<rect x="150" y="258" width="100" height="44" rx="6" fill="#22251f"/>${num(292,34,'#f7ecd0','font-family="Georgia,serif"')}${kmh(326,'#2b2a22')}${aig('#b3261e',140,6)}<circle cx="200" cy="200" r="17" fill="#2b2a22"/>`,
+circuit:()=>`<circle cx="200" cy="200" r="194" fill="#0b0c0d" stroke="#5c6167" stroke-width="6"/><circle cx="200" cy="200" r="180" fill="#f4f5f6"/><path d="${arc(A(130),135,172)}" fill="none" stroke="#ff7a1a" stroke-width="16"/>${tics(180,22,5,()=>'#14171a')}${aig('#ff5a00',150,7)}<circle cx="200" cy="200" r="58" fill="#14171a"/>${num(216,52,'#fff')}${kmh(238,'#c3c7cc')}`,
+neon:()=>`<circle cx="200" cy="200" r="186" fill="#0d0221" fill-opacity=".86"/><path d="${arc(-135,135,180)}" fill="none" stroke="#22e6ff" stroke-width="4"/>${tics(170,16,10,k=>k>130?'#ff4fd8':'#22e6ff')}<path id="p" fill="none" stroke="#ff4fd8" stroke-width="9"/>${num(230,100,'#fff')}${kmh(262,'#22e6ff')}`,
+mer:()=>`<circle cx="200" cy="200" r="188" fill="#04283d" fill-opacity=".9" stroke="#fff" stroke-width="5"/>${tics(176,14,10,()=>'#fff')}${num(290,52,'#ffd166')}${kmh(314,'#bfe0ea')}${aig('#ffd166',146,8)}<circle cx="200" cy="200" r="15" fill="#fff"/>`,
+clair:()=>`${num(226,190,'#14171a')}${kmh(266,'#50575e')}<path d="M20 310H380" stroke="#cfd3d7" stroke-width="14"/><path id="lg" d="" stroke="#d3202c" stroke-width="14"/>${[0,60,120,180].map(k=>`<text x="${20+k*2}" y="345" text-anchor="${k?k==180?'end':'middle':'start'}" font-size="18" fill="#50575e">${k}</text>`).join('')}`};
+const rayon={rouge:168,neon:180};
+function style(s){if(!C[s])s='rouge';R.style=s;ecrire('reglages',R);document.body.dataset.s=s;$('cad').innerHTML=C[s]();vf=null;boutons()}
+function boutons(){$('sty').innerHTML=Object.entries(S).map(([k,n])=>`<button class="b ${R.style==k?'on':''}" data-st="${k}" aria-pressed="${R.style==k}">${n}</button>`).join('')+(gps?'':`<label id="demo" for="vd">Vitesse de démo <input id="vd" type="range" min="0" max="180" value="${cible}"></label>`)}
+function aiguille(){const r=Math.round(v);if(vf!==null&&Math.abs(vf-v)<.05)return;vf=v;$('n').textContent=r;$('cad').setAttribute('aria-label',`Vitesse : ${r} km/h`);
+$('a')?.setAttribute('transform',`rotate(${A(v)} 200 200)`);const p=$('p');if(p)p.setAttribute('d',v<.5?'':arc(-135,A(v),rayon[R.style]));$('lg')?.setAttribute('d',v<.5?'':`M20 310H${20+Math.min(v,MAX)*2}`)}
+
+/* ---------- décor animé ---------- */
+const cv=$('fond'),x=cv.getContext('2d');let W=0,Hh=0,ph=0;
+const taille=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;cv.width=W*d;cv.height=Hh*d;x.setTransform(d,0,0,d,0,0);decor()};
+const deg=(...c)=>{const g=x.createLinearGradient(0,0,0,Hh);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));x.fillStyle=g;x.fillRect(0,0,W,Hh)};
+function route(c1,c2,hz){const y=Hh*hz;x.fillStyle=c1;x.beginPath();x.moveTo(W/2-12,y);x.lineTo(W/2+12,y);x.lineTo(W*.95,Hh);x.lineTo(W*.05,Hh);x.fill();x.fillStyle=c2;for(let i=0;i<9;i++){const a=((i+ph)%9)/9,b=a+.045,f=q=>q*q*q,ya=y+(Hh-y)*f(a),yb=y+(Hh-y)*f(b),wa=1+9*f(a),wb=1+9*f(b);x.beginPath();x.moveTo(W/2-wa,ya);x.lineTo(W/2+wa,ya);x.lineTo(W/2+wb,yb);x.lineTo(W/2-wb,yb);x.fill()}}
+const F={
+rouge(){deg('#050102','#3d0a11','#120507');route('#0d0305','#ff3b47',.45)},
+route(){deg('#f0b765','#d98a4e','#2b5b45','#12372f');x.fillStyle='#1c4a3c';x.beginPath();x.moveTo(0,Hh*.5);for(let i=0;i<=W;i+=20)x.lineTo(i,Hh*(.42+.045*Math.sin(i/170)+.025*Math.sin(i/61)));x.lineTo(W,Hh);x.lineTo(0,Hh);x.fill();route('#22302b','#fff1cc',.47)},
+circuit(){x.fillStyle='#1b1d20';x.fillRect(0,0,W,Hh);x.fillStyle='#24272b';for(let i=0;i<W/14;i++)for(let j=i%2;j<Hh/14;j+=2)x.fillRect(i*14,j*14,14,14);x.fillStyle='#ff7a1a';x.fillRect(W*.5-46,0,30,Hh);x.fillRect(W*.5-4,0,50,Hh)},
+neon(){deg('#0b0220','#4a0f7a','#170632');const y=Hh*.5;x.strokeStyle='#8f3df0';x.lineWidth=1.5;for(let i=-16;i<=16;i++){x.beginPath();x.moveTo(W/2+i*W/34,y);x.lineTo(W/2+i*W/5,Hh);x.stroke()}for(let i=0;i<14;i++){const a=((i+ph*2)%14)/14,q=y+(Hh-y)*a*a;x.beginPath();x.moveTo(0,q);x.lineTo(W,q);x.stroke()}},
+mer(){deg('#ff9e6d','#f9c784','#1f7a94','#04334d');['#1b7f99','#0f6480','#084c68','#04334d'].forEach((c,n)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,Hh);for(let i=0;i<=W+20;i+=20)x.lineTo(i,Hh*(.46+n*.13)+Math.sin(i/(90+n*30)+ph*(1+n*.4)+n)*(6+n*4));x.lineTo(W,Hh);x.fill()})},
+clair(){x.fillStyle='#f2f3f4';x.fillRect(0,0,W,Hh);x.fillStyle='#d3202c';x.fillRect(0,0,W,6)}};
+const decor=()=>F[R.style]();
+const calme=matchMedia('(prefers-reduced-motion:reduce)');let av=0,ds='';
+function boucle(t){const dt=Math.min((t-av)/1000,.1);av=t;v+=(cible-v)*Math.min(1,dt*3);if(Math.abs(cible-v)<.05)v=cible;
+if(!gps&&v>3){D.km+=v*dt/3600;D.s+=dt;D.max=Math.max(D.max,v)}
+aiguille();const bouge=v>1&&!calme.matches&&ecran=='pilotage'&&!/circuit|clair/.test(R.style);if(bouge)ph=(ph+dt*v/45)%1260;if(bouge||ds!==R.style){ds=R.style;decor()}requestAnimationFrame(boucle)}
+
+/* ---------- GPS ---------- */
+const hav=(a,b)=>{const r=Math.PI/180,s=Math.sin((b.la-a.la)*r/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin((b.lo-a.lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
+function pos(p){const c=p.coords;recu=Date.now();erreur='';if(c.accuracy>80)return;const n={la:c.latitude,lo:c.longitude,t:p.timestamp};let k=c.speed==null?null:c.speed*3.6;
+if(last){const d=hav(last,n),dt=(n.t-last.t)/1000;if(dt<=0)return;const vm=d/dt*3600;if(k==null)k=vm<230?vm:0;if(Math.max(k,dt>30?vm:0)>3&&vm<230){T.km+=d;B.km+=d;if(dt<120)T.s+=dt}}
+k=k??0;if(k<2)k=0;last=n;cible=k;T.max=Math.max(T.max,k);if(c.heading!=null&&!isNaN(c.heading)&&k>4)capD=c.heading;alt=c.altitude;if(Date.now()-meteoT>9e5)meteo(n)}
+async function meteo(n){meteoT=Date.now();try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${n.la.toFixed(2)}&longitude=${n.lo.toFixed(2)}&current=temperature_2m,weather_code,wind_speed_10m`)).json(),w=j.current.weather_code;$('me').textContent=nf(j.current.temperature_2m)+' °C';$('mt').textContent=(w<1?'dégagé':w<4?'nuageux':w<50?'brouillard':w<70?'pluie':w<80?'neige':w<83?'averses':w<90?'neige':'orage')+', vent '+nf(j.current.wind_speed_10m)+' km/h'}catch{meteoT=Date.now()-84e4;$('me').textContent='--'}}
+async function veille(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
+function mode(on){if(on&&!navigator.geolocation){erreur='Le GPS n’est pas disponible dans ce navigateur';maj();return}
+gps=on;cible=0;last=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;recu=0;erreur='';
+if(on){veille();watch=navigator.geolocation.watchPosition(pos,e=>{erreur=e.code==1?'Localisation refusée : autorise-la dans le navigateur':'Signal GPS introuvable pour le moment';if(e.code==1){cible=0}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}else{wl?.release?.();cible=90}
+ecrire('gps',on);$('bmode').textContent=on?'Passer en démo':'Activer le GPS';boutons();maj()}
+
+/* ---------- affichage ---------- */
+const duree=s=>s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0');
+const bat=()=>Math.max(0,B.pct-B.km*R.conso/1000/R.cap*100);
+const kwh=k=>k*R.conso/1000,carte=(a,b)=>`<div><small>${a}</small><b class="gros">${b}</b></div>`;
+function maj(){const n=new Date(),q=cur();$('h').textContent=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('nom').textContent=R.nom;
+$('d').textContent=nf(q.km,1);$('t').textContent=duree(q.s);$('m').textContent=nf(q.s>5?q.km/q.s*3600:0);
+const b=bat();$('ba').textContent=B.ok?nf(b)+' %':'à saisir';$('au').textContent=B.ok?'≈ '+nf(b/100*R.cap/R.conso*1000)+' km':'dans Recharge';$('bj').style.width=(B.ok?b:0)+'%';
+$('ca').textContent=capD==null?'--':['N','NE','E','SE','S','SO','O','NO'][Math.round(capD/45)%8];$('al').textContent=alt==null?'':nf(alt)+' m';
+if(gps&&recu&&Date.now()-recu>8000){cible=0;erreur=erreur||'Signal GPS perdu'}
+const al=v>R.alerte;$('etat').className=al?'al':'';const tx=al?`Au-dessus de ${R.alerte} km/h`:erreur||(gps?(recu?'Vitesse GPS':'Recherche du signal GPS…'):'Mode démo : vitesse simulée');if($('etat').textContent!==tx)$('etat').textContent=tx;
+if(ecran=='trajet'){const e=kwh(q.km)*R.prix,f=q.km*R.litres/100*R.essence;$('tr').innerHTML=carte('Distance',nf(q.km,1)+' km')+carte('Durée',duree(q.s))+carte('Vitesse max',nf(q.max)+' km/h')+carte('Coût estimé',nf(e,2)+' €')+carte('Économie sur l’essence',nf(f-e,2)+' €')}
+voir()}
+const ONG={pilotage:'Pilotage',trajet:'Trajet',recharge:'Recharge',raccourcis:'Raccourcis',reglages:'Réglages'};
+let vu='';function voir(){const e=gps&&v>8&&/rec|rac|reg/.test(ecran)?'verrou':ecran;if(e==vu)return;vu=e;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=e}
+function aller(e){ecran=e;$('nav').innerHTML=Object.entries(ONG).map(([k,n])=>`<button class="b ${k==e?'on':''}" data-e="${k}" ${k==e?'aria-current="page"':''}>${n}</button>`).join('');if(e=='recharge'){$('bp').value=Math.round(bat());$('r1').value=Math.min(99,Math.round(bat()));if(+$('r2').value<=+$('r1').value)$('r2').value=Math.max(80,Math.min(100,+$('r1').value+10));calc()}histo();maj();scrollTo(0,0)}
+function histo(){$('hist').innerHTML=H.length?H.map(h=>`<div class="l"><b>${new Date(h.debut).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b><span>${nf(h.km,1)} km</span><span>${duree(h.s)}</span><span>max ${nf(h.max)} km/h</span></div>`).join(''):'<p>Aucun trajet enregistré. Les trajets en mode démo ne sont pas gardés.</p>'}
+/* puissance maximale acceptée selon le niveau de batterie (approximation) */
+const CB=[[0,120],[10,165],[20,160],[30,135],[40,115],[50,100],[60,85],[70,70],[80,50],[90,30],[100,8]];
+const pmax=s=>{const i=Math.min(9,Math.floor(s/10)),a=CB[i],b=CB[i+1];return a[1]+(b[1]-a[1])*(s-a[0])/10};
+const temps=(a,b,k)=>{let h=0;for(let s=a;s<b;s+=.5)h+=R.cap*.005/Math.min(k,pmax(s));return h*3600};
+function calc(){const a=+$('r1').value,b=+$('r2').value,k=+$('rp').value,p=+$('rx').value;if(!(b>a&&a>=0&&b<=100)){$('rr').innerHTML='<p>Le niveau d’arrivée doit être plus haut que le départ.</p>';return}
+const e=(b-a)/100*R.cap;let s=a,h=0;while(s<100&&h<1200){h+=R.cap*.005/Math.min(k,pmax(s))*3600;s+=.5}
+$('rr').innerHTML=carte('Temps de charge',duree(temps(a,b,k)))+carte('Coût',nf(e*p,2)+' €')+carte('Autonomie gagnée','≈ '+nf(e/R.conso*1000)+' km')+carte('En 20 minutes',`${nf(a)} → ${nf(Math.min(100,s))} %`)}
+const liens=()=>$('liens').innerHTML=L.map((l,i)=>`<div><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a><button data-x="${i}" aria-label="Supprimer ${esc(l[0])}">×</button></div>`).join('');
+const regles=()=>$('regles').textContent=`1. Alerte visuelle au-dessus de ${R.alerte} km/h. 2. Recharge, Raccourcis et Réglages bloqués au-dessus de 8 km/h en mode GPS. 3. Vitesse remise à zéro après 8 secondes sans signal GPS. 4. Positions précises à moins de 80 m seulement. 5. Météo actualisée toutes les 15 minutes. 6. Après 3 heures sans rouler, un nouveau trajet démarre à la prochaine ouverture et l'ancien est enregistré. 7. 50 derniers trajets conservés.`;
+
+/* ---------- actions ---------- */
+$('bmode').onclick=()=>mode(!gps);
+$('bfull').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>{$('etat').textContent='Plein écran non disponible ici'})};
+$('sty').onclick=e=>{const b=e.target.closest('[data-st]');if(b)style(b.dataset.st)};
+$('sty').oninput=e=>{if(e.target.id=='vd')cible=+e.target.value};
+$('nav').onclick=e=>{const b=e.target.closest('[data-e]');if(b)aller(b.dataset.e)};
+$('fin').onclick=()=>{if(gps){if(T.km>.1){H=[T,...H].slice(0,50);ecrire('histo',H)}T=vide();ecrire('trajet',T)}else D=vide();histo();maj()};
+let sur=0;$('zero').onclick=()=>{if(Date.now()-sur>4000){sur=Date.now();$('zero').textContent='Appuie encore pour effacer';setTimeout(()=>$('zero').textContent='Remettre à zéro',4000);return}sur=0;$('zero').textContent='Remettre à zéro';if(gps){T=vide();ecrire('trajet',T)}else D=vide();maj()};
+$('bok').onclick=()=>{const p=+$('bp').value;if($('bp').value===''||p<0||p>100)return;B={pct:p,km:0,ok:true};ecrire('batterie',B);$('r1').value=Math.min(99,p);calc();aller('pilotage')};
+for(const i of['r1','r2','rp','rx'])$(i).oninput=calc;
+$('lok').onclick=()=>{const n=$('ln').value.trim(),u=$('lu').value.trim();if(!n||!/^https?:\/\/\S+$/i.test(u)){$('lm').textContent='Il faut un nom et une adresse qui commence par https://';return}L.push([n,u]);ecrire('liens',L);$('ln').value=$('lu').value=$('lm').textContent='';liens()};
+$('liens').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(+b.dataset.x,1);ecrire('liens',L);liens()}};
+$('rf').innerHTML=CH.map(([k,n])=>`<label>${n}<input id="f-${k}" ${k=='nom'?'maxlength="30"':'type="number" step="any" min="0" inputmode="decimal"'} value="${esc(R[k])}"></label>`).join('');
+$('rf').oninput=e=>{const k=e.target.id.slice(2),w=k=='nom'?e.target.value:+e.target.value;if(k!='nom'&&!(w>0))return;R[k]=w;ecrire('reglages',R);if(k=='borne')$('rx').value=w;regles();maj()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gps)veille()});
+addEventListener('resize',taille);
+$('r2').value=80;$('rx').value=R.borne;
+style(R.style);taille();liens();regles();aller('pilotage');mode(lire('gps',false));
+setInterval(maj,500);setInterval(()=>{if(gps){if(v>3||!T.fin)T.fin=Date.now();ecrire('trajet',T);ecrire('batterie',B)}},5000);
+requestAnimationFrame(t=>{av=t;boucle(t)});
+if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const c=navigator.serviceWorker.controller;/* le cache hors connexion de Trajet garde la derniere page ouverte : on lui fait reprendre la sienne */if(c&&new URL('../sw.js',location.href).href==c.scriptURL)fetch('../index.html').catch(()=>{});navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script></body></html>
