@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon cockpit Model 3</title>
-<meta name="claude:search" content="Tableau de bord plein écran pour le navigateur d'une Tesla Model 3 : compteur de vitesse GPS avec six styles, suivi de trajet, batterie estimée, calcul de recharge, raccourcis et réglages. Un mode démo fait vivre le compteur à l'arrêt.">
+<meta name="claude:search" content="Tableau de bord plein écran pour le navigateur d'une Tesla Model 3 : compteur de vitesse GPS avec six styles, carte en direct avec itinéraire, suivi de trajet, batterie estimée, calcul de recharge, raccourcis et réglages. Un mode démo fait vivre le compteur à l'arrêt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#120507;--ink:#fff;--dim:#d3b9bc;--acc:#ff3b47;--on:#fff;--pan:rgba(20,8,10,.72);--line:rgba(255,255,255,.16);color-scheme:dark}
@@ -27,8 +27,8 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px
 .ti{margin-right:auto;line-height:1.2}.ti b{display:block}
 </style>
 <canvas id="fond" aria-hidden="true"></canvas>
-<header><span id="h">--:--</span><div class="ti"><b id="nom">Ma Model 3</b><small id="ver">v.31/12/2026 11:17</small></div>
-<button class="b" id="bmode">Activer le GPS</button><button class="b" id="bfull">Plein écran</button></header>
+<header><span id="h">--:--</span><div class="ti"><b id="nom">Ma Model 3</b><small id="ver">v.31/12/2026 11:49</small></div>
+<button class="b" id="bcarte" aria-pressed="false">Afficher la carte</button><button class="b" id="bmode">Activer le GPS</button><button class="b" id="bfull">Plein écran</button></header>
 <main>
 <style>
 main{padding:10px 20px 14px;display:grid}
@@ -45,12 +45,38 @@ section{width:100%;max-width:1240px;margin:0 auto}
 #sty{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 #demo{display:flex;gap:12px;align-items:center;flex-basis:100%;justify-content:center}#vd{width:min(340px,50vw);height:44px;accent-color:var(--acc)}
 @media(max-width:820px){#pilotage{grid-template-columns:1fr 1fr;gap:12px}.milieu{grid-column:1/-1;order:-1}#cad{height:min(92vw,50dvh)}.k b{font-size:24px}main{padding-inline:14px}header{padding-inline:14px}header .b{flex:1 1 140px}.ti{flex:1 1 45%}.col{align-self:start}}
+
+#zc{display:flex;flex-direction:column;gap:10px}
+body.m #pilotage{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);align-items:start;gap:12px 20px}
+body.m #pilotage>.col:first-child,body.m #sty [data-st]{display:none}
+body.m #zc{grid-column:2;grid-row:1/4;height:calc(100dvh - 176px);min-height:380px}
+body.m .milieu{grid-column:1;order:0}body.m #cad{height:min(38dvh,460px)}
+body.m .c2{grid-template-columns:1fr 1fr}body.m .c2 .k:last-child{display:none}body.m #sty{grid-column:1}
+#carte{flex:1;border-radius:16px;overflow:hidden;background:#d9dcd8;color:#14171a;border:1px solid var(--line);z-index:0}
+#carte .leaflet-container{font:inherit}#carte p{padding:24px}
+.lg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg .b{padding:0 14px}
+#gui{flex:1 1 220px;font-size:20px;line-height:1.2;font-weight:600;background:var(--pan);border-radius:12px;padding:10px 14px;min-height:48px}
+#rst{flex:1 1 260px;background:var(--pan);border-radius:12px;padding:10px 14px;min-height:48px}
+.fl{width:44px;height:44px;display:block}
+#dst{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto;flex:1}
+#dst form{display:flex;gap:8px;margin-bottom:10px}#dst .ch{display:flex;align-items:center;gap:10px;min-height:44px}#dst .ch input{min-height:0;width:22px;height:22px}
+#res button{display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px}
+#kb{text-align:left;font-weight:inherit}
+@media(max-width:820px){body.m #pilotage{grid-template-columns:minmax(0,1fr)}body.m #pilotage>*{grid-column:1!important;grid-row:auto!important}body.m #zc{height:72dvh;order:-1}body.m #cad{height:34dvh}}
 </style>
 <section id="pilotage">
 <div class="col"><div class="k"><span>Distance</span><b id="d">0,0</b> <i>km</i></div><div class="k"><span>Temps de conduite</span><b id="t">0 min</b></div><div class="k"><span>Moyenne</span><b id="m">0</b> <i>km/h</i></div></div>
 <div class="milieu"><svg id="cad" viewBox="0 0 400 400" role="img" aria-label="Compteur de vitesse"></svg><div id="etat" role="status"></div></div>
-<div class="col"><div class="k"><span>Batterie estimée</span><b id="ba">--</b> <i id="au"></i><div class="jauge"><div id="bj"></div></div></div><div class="k"><span>Dehors</span><b id="me">--</b> <i id="mt"></i></div><div class="k"><span>Cap et altitude</span><b id="ca">--</b> <i id="al"></i></div></div>
+<div class="col c2"><button class="k" id="kb" data-e="recharge" aria-label="Batterie estimée, ouvrir Recharge"><span>Batterie estimée</span><b id="ba">--</b> <i id="au"></i><div class="jauge"><div id="bj"></div></div></button><div class="k"><span>Dehors</span><b id="me">--</b> <i id="mt"></i></div><div class="k"><span>Cap et altitude</span><b id="ca">--</b> <i id="al"></i></div></div>
 <div id="sty"></div>
+<div id="zc" hidden>
+<div class="lg"><div id="gui" role="status">Choisis une destination ou roule librement.</div><button class="b go" id="bdst">Destination</button></div>
+<div id="dst" hidden><form id="fd"><input id="qd" aria-label="Adresse ou ville" placeholder="Adresse ou ville" autocomplete="off"><button class="b go">Chercher</button></form>
+<label class="ch"><input type="checkbox" id="sp"> Éviter les péages</label><div id="res"></div><button class="b" id="xd">Fermer</button></div>
+<div id="carte"></div>
+<div class="lg"><div id="rst"></div><button class="b" id="zm" aria-label="Dézoomer">−</button><button class="b" id="zp" aria-label="Zoomer">+</button><button class="b" id="bn"></button><button class="b" id="bj2"></button><button class="b on" id="bre" hidden>Recentrer</button></div>
+<div class="lg"><a class="b" id="ltr" href="../" style="display:grid;place-items:center;text-decoration:none;color:inherit">Bornes et péages dans Trajet</a><button class="b" id="bst" hidden>Arrêter l'itinéraire</button></div>
+</div>
 </section>
 
 <style>
@@ -66,21 +92,21 @@ label{display:grid;gap:4px;font-size:15px}input:not([type=range]),select{min-hei
 </style>
 <section id="trajet" class="pan" hidden><h2>Trajet en cours</h2><div class="g" id="tr"></div>
 <div class="rg"><button class="b go" id="fin">Terminer et enregistrer</button><button class="b" id="zero">Remettre à zéro</button></div>
-<h2>Derniers trajets</h2><div id="hist"></div></section>
+<p><button class="b" data-e="reglages">Régler les prix et la consommation</button></p><h2>Derniers trajets</h2><div id="hist"></div></section>
 
 <section id="recharge" class="pan" hidden><h2>Ma batterie</h2>
 <p>La page ne peut pas lire la batterie de la voiture. Recopie le pourcentage affiché par ta Tesla : il baisse ensuite selon les kilomètres parcourus.</p>
 <div class="g"><label>Batterie affichée (%)<input id="bp" type="number" min="0" max="100" inputmode="numeric"></label><div><br><button class="b go" id="bok">Mettre à jour</button></div></div>
 <h2>Calcul de recharge</h2><div class="g"><label>De (%)<input id="r1" type="number" min="0" max="99"></label><label>À (%)<input id="r2" type="number" min="1" max="100"></label><label>Puissance de la borne (kW)<select id="rp"><option>7<option>11<option>50<option selected>100<option>150<option>250</select></label><label>Prix (€/kWh)<input id="rx" type="number" step="0.01" min="0"></label></div>
-<div class="g" id="rr"></div><small>Durées approximatives : la vitesse de charge réelle dépend du froid, de la borne et de la batterie.</small></section>
+<div class="g" id="rr"></div><small>Durées approximatives : la vitesse de charge réelle dépend du froid, de la borne et de la batterie.</small><p style="margin-top:14px"><button class="b" data-e="reglages">Régler la batterie, la consommation et les prix</button></p></section>
 
 <section id="raccourcis" class="pan" hidden><h2>Raccourcis</h2><div id="liens"></div>
 <div class="g" style="margin-top:20px"><label>Nom<input id="ln"></label><label>Adresse<input id="lu" type="url" placeholder="https://"></label><div><br><button class="b go" id="lok">Ajouter</button></div></div><small id="lm" role="status"></small></section>
 
-<section id="reglages" class="pan" hidden><h2>Réglages</h2><div class="g" id="rf"></div>
+<section id="reglages" class="pan" hidden><p><button class="b" id="ret" hidden></button></p><h2>Réglages</h2><div class="g" id="rf"></div>
 <h2>Règles actives</h2><p id="regles"></p><h2>Ce qui est réel, ce qui est estimé</h2>
-<p>Réel : vitesse, distance, cap et altitude (GPS), température extérieure (Open-Meteo). Estimé : batterie, autonomie, coût et temps de recharge. Le compteur de la voiture reste la référence.</p>
-<p>Tes trajets et réglages restent dans ce navigateur. Seule ta position arrondie à environ 1 km est envoyée à Open-Meteo pour la météo.</p></section>
+<p>Réel : vitesse, distance, cap et altitude (GPS), température extérieure (Open-Meteo). Estimé : batterie, autonomie, heure d’arrivée (sans les bouchons), coût et temps de recharge. Le compteur de la voiture reste la référence.</p>
+<p>Tes trajets et réglages restent dans ce navigateur. Ta position arrondie à environ 1 km est envoyée à Open-Meteo pour la météo. Si tu utilises la carte, la zone affichée est demandée à Esri, l’adresse cherchée au service public d’adresses (et à Photon ou Nominatim hors de France), et ta position avec la destination au serveur d’itinéraire (Valhalla, OSRM en secours).</p></section>
 <section id="verrou" class="pan" hidden><h2>Disponible à l'arrêt</h2><p>Cet écran s'ouvre quand la voiture est arrêtée.</p></section>
 </main>
 <style>nav{position:sticky;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}nav .b{flex:0 1 170px;padding:0 6px}@media(max-width:600px){nav{gap:4px;padding:8px 6px}nav .b{font-size:13px;padding:0 2px;flex:1 1 auto}}</style>
@@ -97,7 +123,7 @@ const CH=[['nom','Nom de la voiture'],['alerte','Alerte de vitesse (km/h)'],['ca
 const vide=()=>({km:0,s:0,max:0,debut:Date.now()});
 let T={...vide(),...lire('trajet',{})},D=vide(),B=lire('batterie',{pct:80,km:0,ok:false}),H=lire('histo',[]);
 if(T.fin&&Date.now()-T.fin>108e5){if(T.km>.1){H=[T,...H].slice(0,50);ecrire('histo',H)}T=vide()}
-let L=lire('liens',[['Trajet Model 3','https://cevapizza11.github.io/trajet/'],['Google Maps','https://www.google.com/maps'],['Waze','https://www.waze.com/live-map'],['A Better Routeplanner','https://abetterrouteplanner.com'],['YouTube','https://www.youtube.com'],['Netflix','https://www.netflix.com']]);
+let LI=lire('liens',[['Trajet Model 3','https://cevapizza11.github.io/trajet/'],['Google Maps','https://www.google.com/maps'],['Waze','https://www.waze.com/live-map'],['A Better Routeplanner','https://abetterrouteplanner.com'],['YouTube','https://www.youtube.com'],['Netflix','https://www.netflix.com']]);
 let gps=false,watch=null,cible=0,v=0,capD=null,alt=null,last=null,recu=0,ecran='pilotage',meteoT=0,wl=null,erreur='',vf=null;
 const cur=()=>gps?T:D;
 
@@ -137,20 +163,87 @@ clair(){x.fillStyle='#f2f3f4';x.fillRect(0,0,W,Hh);x.fillStyle='#d3202c';x.fillR
 const decor=()=>F[R.style]();
 const calme=matchMedia('(prefers-reduced-motion:reduce)');let av=0,ds='';
 function boucle(t){const dt=Math.min((t-av)/1000,.1);av=t;v+=(cible-v)*Math.min(1,dt*3);if(Math.abs(cible-v)<.05)v=cible;
-if(!gps&&v>3){D.km+=v*dt/3600;D.s+=dt;D.max=Math.max(D.max,v)}
-aiguille();const bouge=v>1&&!calme.matches&&ecran=='pilotage'&&!/circuit|clair/.test(R.style);if(bouge)ph=(ph+dt*v/45)%1260;if(bouge||ds!==R.style){ds=R.style;decor()}requestAnimationFrame(boucle)}
+if(!gps&&v>3){demoVa(v*dt/3600);D.km+=v*dt/3600;D.s+=dt;D.max=Math.max(D.max,v)}
+aiguille();const bouge=v>1&&!calme.matches&&ecran=='pilotage'&&!document.body.classList.contains('m')&&!/circuit|clair/.test(R.style);if(bouge)ph=(ph+dt*v/45)%1260;if(bouge||ds!==R.style){ds=R.style;decor()}requestAnimationFrame(boucle)}
 
 /* ---------- GPS ---------- */
 const hav=(a,b)=>{const r=Math.PI/180,s=Math.sin((b.la-a.la)*r/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin((b.lo-a.lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
 function pos(p){const c=p.coords;recu=Date.now();erreur='';if(c.accuracy>80)return;const n={la:c.latitude,lo:c.longitude,t:p.timestamp};let k=c.speed==null?null:c.speed*3.6;
 if(last){const d=hav(last,n),dt=(n.t-last.t)/1000;if(dt<=0)return;const vm=d/dt*3600;if(k==null)k=vm<230?vm:0;if(Math.max(k,dt>30?vm:0)>3&&vm<230){T.km+=d;B.km+=d;if(dt<120)T.s+=dt}}
-k=k??0;if(k<2)k=0;last=n;cible=k;T.max=Math.max(T.max,k);if(c.heading!=null&&!isNaN(c.heading)&&k>4)capD=c.heading;alt=c.altitude;if(Date.now()-meteoT>9e5)meteo(n)}
+k=k??0;if(k<2)k=0;last=n;cible=k;T.max=Math.max(T.max,k);if(c.heading!=null&&!isNaN(c.heading)&&k>4)capD=c.heading;else if(k>8&&av0&&hav(av0,n)>.008)capD=azi(av0,n);if(!av0||hav(av0,n)>.008)av0=n;carteVa(n.la,n.lo);alt=c.altitude;if(Date.now()-meteoT>9e5)meteo(n)}
 async function meteo(n){meteoT=Date.now();try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${n.la.toFixed(2)}&longitude=${n.lo.toFixed(2)}&current=temperature_2m,weather_code,wind_speed_10m`)).json(),w=j.current.weather_code;$('me').textContent=nf(j.current.temperature_2m)+' °C';$('mt').textContent=(w<1?'dégagé':w<4?'nuageux':w<50?'brouillard':w<70?'pluie':w<80?'neige':w<83?'averses':w<90?'neige':'orage')+', vent '+nf(j.current.wind_speed_10m)+' km/h'}catch{meteoT=Date.now()-84e4;$('me').textContent='--'}}
 async function veille(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
 function mode(on){if(on&&!navigator.geolocation){erreur='Le GPS n’est pas disponible dans ce navigateur';maj();return}
-gps=on;cible=0;last=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;recu=0;erreur='';
-if(on){veille();watch=navigator.geolocation.watchPosition(pos,e=>{erreur=e.code==1?'Localisation refusée : autorise-la dans le navigateur':'Signal GPS introuvable pour le moment';if(e.code==1){cible=0}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}else{wl?.release?.();cible=90}
+gps=on;cible=0;last=null;av0=null;V.pos=null;capD=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;recu=0;erreur='';
+if(on){veille();watch=navigator.geolocation.watchPosition(pos,e=>{erreur=e.code==1?'Localisation refusée : autorise-la dans le navigateur':'Signal GPS introuvable pour le moment';if(e.code==1){cible=0}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}else{wl?.release?.();cible=90;setTimeout(()=>carteVa(...DEMO),0)}
 ecrire('gps',on);$('bmode').textContent=on?'Passer en démo':'Activer le GPS';boutons();maj()}
+
+/* ---------- carte ---------- */
+const azi=(a,b)=>{const r=Math.PI/180,y=Math.sin((b.lo-a.lo)*r)*Math.cos(b.la*r),z=Math.cos(a.la*r)*Math.sin(b.la*r)-Math.sin(a.la*r)*Math.cos(b.la*r)*Math.cos((b.lo-a.lo)*r);return(Math.atan2(y,z)/r+360)%360};
+const DEMO=[43.1843,3.0036];
+const V={m:null,pos:null,suivi:true,z:0,zb:16,dest:lire('dest',null),r:null,i:0,hors:0,calc:0,essai:0,trait:null,dk:0,fini:''};
+const js=(u,css)=>new Promise((ok,ko)=>{const e=document.createElement(css?'link':'script');if(css){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=()=>ko(new Error(u));document.head.append(e)});
+const prendre=async(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw new Error(q.status);return await q.json()}finally{clearTimeout(t)}};
+let charge=null;
+function chargerCarte(){return charge??=(async()=>{
+ if(!window.L){await js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',1);await js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');await js('https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js').catch(()=>{})}
+ $('carte').textContent='';const p=V.pos||{la:DEMO[0],lo:DEMO[1]};
+ V.m=L.map('carte',{zoomControl:false,rotate:true,rotateControl:false,touchRotate:false,bearing:0}).setView([p.la,p.lo],16);
+ const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}';
+ V.jour=L.tileLayer(E+'World_Street_Map'+T,{maxZoom:19,attribution:'© Esri, OpenStreetMap'});
+ V.nuit=L.layerGroup([L.tileLayer(E+'Canvas/World_Dark_Gray_Base'+T,{maxZoom:19,maxNativeZoom:16,attribution:'© Esri, OpenStreetMap'}),L.tileLayer(E+'Canvas/World_Dark_Gray_Reference'+T,{maxZoom:19,maxNativeZoom:16})]);
+ V.auto=L.marker([p.la,p.lo],{interactive:false,icon:L.divIcon({className:'',iconSize:[44,44],html:'<svg class="fl" viewBox="0 0 44 44"><path d="M22 3L38 39L22 31L6 39Z" fill="#e3202f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>'})}).addTo(V.m);
+ V.m.on('dragstart',()=>{V.suivi=false;$('bre').hidden=false});fond();tracer();cadrer(false)})().catch(e=>{console.warn('Carte :',e);charge=null;$('carte').innerHTML='<p>La carte n’a pas pu se charger. Vérifie la connexion, puis masque et affiche la carte.</p>'})}
+function fond(){$('bj2').textContent=R.nuit?'Jour':'Nuit';$('bn').textContent=R.nord?'Sens de la route':'Nord en haut';if(!V.m)return;(R.nuit?V.jour:V.nuit).remove();(R.nuit?V.nuit:V.jour).addTo(V.m)}
+function cadrer(anim=true){if(!V.m||!V.pos||!document.body.classList.contains('m'))return;const{la,lo}=V.pos,c=capD??0;V.auto.setLatLng([la,lo]);const f=V.auto.getElement()?.querySelector('svg');if(f)f.style.transform=`rotate(${R.nord||!V.m.setBearing?c:0}deg)`;
+ if(!V.suivi)return;const w=V.zb;V.zb=v>105?14:v>95&&w==14?14:v>65?15:v>55&&w==15?15:v>95?15:16;const z=Math.max(4,Math.min(18,V.zb+V.z));V.m.setBearing?.(R.nord?0:-c);
+ /* la voiture est placée dans le bas de la carte pour voir la route devant */
+ let ct=[la,lo];if(!R.nord&&V.m.setBearing){const d=V.m.getSize().y*.22*156543*Math.cos(la*Math.PI/180)/2**z/111320,a=c*Math.PI/180;ct=[la+d*Math.cos(a),lo+d*Math.sin(a)/Math.cos(la*Math.PI/180)]}
+ if(z!=V.m.getZoom()||!anim||calme.matches)V.m.setView(ct,z,{animate:false});else V.m.panTo(ct,{animate:true,duration:.9,easeLinearity:1})}
+function carteVa(la,lo){V.pos={la,lo};if(V.r)avancer();else if(V.dest&&!V.calc&&document.body.classList.contains('m')&&Date.now()-V.essai>3e4)itineraire();cadrer()}
+let demoT=0;function demoVa(km){if(!V.r){return}V.dk+=km;if(performance.now()-demoT<900)return;demoT=performance.now();const q=V.r;let i=q.di||0;while(i<q.p.length-2&&q.c[i+1]<V.dk)i++;q.di=i;const a=q.p[i],b=q.p[i+1],f=Math.min(1,(V.dk-q.c[i])/((q.c[i+1]-q.c[i])||1));if(hav(a,b)>.001)capD=azi(a,b);carteVa(a.la+(b.la-a.la)*f,a.lo+(b.lo-a.lo)*f)}
+/* itinéraire : Valhalla (avec consignes en français), OSRM en secours */
+const decode=t=>{let i=0,a=0,b=0;const o=[],n=()=>{let s=0,q=0,c;do{c=t.charCodeAt(i++)-63;q|=(c&31)<<s;s+=5}while(c>=32);return q&1?~(q>>1):q>>1};while(i<t.length){a+=n();b+=n();o.push({la:a/1e6,lo:b/1e6})}return o};
+async function chercherRoute(a,b){
+ try{const j=await prendre('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify({locations:[{lat:a.la,lon:a.lo},{lat:b.la,lon:b.lo}],costing:'auto',costing_options:{auto:{use_tolls:R.sansPeage?0:.5}},language:'fr-FR',units:'kilometers'})),15000),l=j.trip.legs[0];
+  return{p:decode(l.shape),s:l.summary.time,man:l.maneuvers.map(m=>({i:m.begin_shape_index,t:m.instruction,s:m.time})),peage:!!l.summary.has_toll}}catch(e){if(R.sansPeage)throw e}
+ for(const u of['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'])try{const j=await prendre(`${u}${a.lo},${a.la};${b.lo},${b.la}?overview=full&geometries=geojson`,12000),q=j.routes[0];return{p:q.geometry.coordinates.map(k=>({la:k[1],lo:k[0]})),s:q.duration,man:[],peage:null}}catch{}
+ throw new Error('route')}
+async function itineraire(){if(!V.dest||!V.pos||V.calc)return;const n=V.calc=Date.now(),d=V.dest;V.essai=n;V.fini='';$('gui').textContent='Calcul de l’itinéraire…';
+ try{const q=await chercherRoute(V.pos,d);if(V.calc!=n)return;if(q.p.length<2)throw 0;q.c=[0];for(let i=1;i<q.p.length;i++)q.c.push(q.c[i-1]+hav(q.p[i-1],q.p[i]));q.km=q.c.at(-1);V.r=q;V.i=0;V.hors=0;V.dk=0;V.calc=0;tracer();avancer()}
+ catch{if(V.calc!=n)return;V.calc=0;$('gui').textContent='Itinéraire indisponible pour le moment. Nouvel essai dans 30 secondes si tu roules.'}resume()}
+function tracer(){if(!V.m)return;V.trait?.remove();V.trait=null;if(!V.r)return;const l=V.r.p.map(p=>[p.la,p.lo]);V.trait=L.layerGroup([L.polyline(l,{color:'#fff',weight:13,interactive:false}),L.polyline(l,{color:'#1769e0',weight:8,interactive:false}),L.circleMarker(l.at(-1),{radius:10,color:'#fff',weight:4,fillColor:'#1769e0',fillOpacity:1,interactive:false})]).addTo(V.m)}
+function proche(i0,i1){const q=V.r,o=V.pos,k=Math.cos(o.la*Math.PI/180)*111.32;let m={d:1e9};for(let i=Math.max(0,i0);i<Math.min(q.p.length-1,i1);i++){const a=q.p[i],b=q.p[i+1],ax=(a.lo-o.lo)*k,ay=(a.la-o.la)*111.32,dx=(b.lo-a.lo)*k,dy=(b.la-a.la)*111.32,f=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+f*dx,ay+f*dy);if(d<m.d)m={d,i,f}}return m}
+function avancer(){const q=V.r;let n=proche(V.i-10,V.i+250);if(n.d>.08){const g=proche(0,q.p.length);if(g.d<.08)n=g}
+ if(n.d>.08){V.hors++;if(V.hors>=3&&Date.now()-V.essai>3e4)itineraire();return}
+ V.hors=0;V.i=n.i;q.fait=q.c[n.i]+n.f*(q.c[n.i+1]-q.c[n.i]);q.reste=Math.max(0,q.km-q.fait);
+ if(q.reste<.06){const nom=V.dest?.nom||'';arreter();V.fini='Tu es arrivé'+(nom?' : '+nom:'');$('gui').textContent=V.fini;return}
+ const M=q.man,x=M.findIndex(m=>m.i>n.i);if(x>0){const m=M[x],d=q.c[m.i]-q.fait,a=M[x-1],fin=q.c[m.i],deb=q.c[a.i];q.rs=a.s*Math.min(1,d/((fin-deb)||1));for(let i=x;i<M.length;i++)q.rs+=M[i].s;$('gui').textContent=`Dans ${dist(d)} : ${m.t}`}else{q.rs=q.s*q.reste/q.km;$('gui').textContent=M.length?'Continue jusqu’à l’arrivée':'Suis le tracé bleu'}resume()}
+const dist=d=>d<1?Math.max(10,Math.round(d*100)*10)+' m':nf(d,d<10?1:0)+' km';
+function resume(){const q=V.r,a=V.dest;$('bst').hidden=!a;let t='';if(q&&q.rs!=null){t=`${dist(q.reste)}, ${duree(q.rs)}, arrivée ${new Date(Date.now()+q.rs*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;if(B.ok){const b=bat()-q.reste*R.conso/1000/R.cap*100;t+=b>0?`, batterie ≈ ${nf(b)} %`:', recharge nécessaire'}if(q.peage)t+=', péage'}$('rst').textContent=t||(a?a.nom:'Aucun itinéraire');
+ $('ltr').href=a&&V.pos&&gps?'../?'+new URLSearchParams({de:`Ma position@${V.pos.la.toFixed(5)},${V.pos.lo.toFixed(5)}`,a:`${a.nom}@${a.la},${a.lo}`}):'../'}
+function arreter(){V.r=null;V.dest=null;V.calc=0;V.dk=0;ecrire('dest',null);tracer();$('gui').textContent='Choisis une destination ou roule librement.';resume()}
+async function adresses(t){const e=encodeURIComponent(t),li=f=>({nom:f.properties.label||[f.properties.name,f.properties.city!=f.properties.name&&f.properties.city,f.properties.country].filter(Boolean).join(', '),la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0],sc:f.properties.score||0});
+ const fr=async()=>{for(const u of['https://data.geopf.fr/geocodage/search?q=','https://api-adresse.data.gouv.fr/search/?q='])try{const j=await prendre(u+e+'&limit=5');if(j.features?.length)return j.features.map(li)}catch{}return[]};
+ const a=await fr();if(a.length&&a[0].sc>=.6)return a;
+ let b=[];try{b=(await prendre(`https://photon.komoot.io/api/?q=${e}&limit=5&lang=fr`)).features.map(li)}catch{}
+ if(!a.length&&!b.length)b=(await prendre(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=fr&q=${e}`)).map(x=>({nom:x.display_name,la:+x.lat,lo:+x.lon}));
+ return[...b,...a].slice(0,7)}
+let choix=[],rec=lire('recents',[]);
+function liste(t,l){choix=l;$('res').innerHTML=`<p>${esc(t)}</p>`+l.map((x,i)=>`<button class="b" type="button" data-c="${i}">${esc(x.nom)}</button>`).join('')}
+function fermer(){$('dst').hidden=true;$('carte').hidden=false;V.m?.invalidateSize();cadrer(false)}
+$('bdst').onclick=()=>{if(gps&&v>8){$('gui').textContent='Choisis la destination à l’arrêt';return}if(!$('dst').hidden)return fermer();$('dst').hidden=false;$('carte').hidden=true;$('sp').checked=!!R.sansPeage;liste(rec.length?'Dernières destinations':'Tape une adresse ou une ville.',rec);$('qd').focus()};
+$('xd').onclick=fermer;$('sp').onchange=e=>{R.sansPeage=e.target.checked;ecrire('reglages',R);if(V.dest){V.calc=0;itineraire()}};
+let nq=0;$('fd').onsubmit=async e=>{e.preventDefault();const t=$('qd').value.trim(),n=++nq;if(t.length<3)return;liste('Recherche…',[]);try{const l=await adresses(t);if(n==nq)liste(l.length?'Choisis l’adresse':'Aucune adresse trouvée.',l)}catch{if(n==nq)liste('Recherche impossible pour le moment. Vérifie la connexion.',[])}};
+$('res').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const{nom,la,lo}=choix[+b.dataset.c];V.r=null;V.calc=0;V.dest={nom,la,lo};ecrire('dest',V.dest);rec=[V.dest,...rec.filter(x=>x.nom!=nom)].slice(0,8);ecrire('recents',rec);tracer();fermer();V.suivi=true;$('bre').hidden=true;if(V.pos)itineraire();else $('gui').textContent='Itinéraire dès que le GPS a trouvé ta position';resume()};
+$('bst').onclick=arreter;$('zp').onclick=()=>zoom(1);$('zm').onclick=()=>zoom(-1);
+function zoom(d){if(V.suivi){V.z=Math.max(-8,Math.min(3,V.z+d));cadrer(false)}else V.m?.setZoom(V.m.getZoom()+d)}
+$('bre').onclick=()=>{V.suivi=true;V.z=0;$('bre').hidden=true;cadrer(false)};
+$('bn').onclick=()=>{R.nord=!R.nord;ecrire('reglages',R);fond();cadrer(false)};$('bj2').onclick=()=>{R.nuit=!R.nuit;ecrire('reglages',R);fond()};
+function vue(on){document.body.classList.toggle('m',on);$('zc').hidden=!on;$('bcarte').textContent=on?'Compteur seul':'Afficher la carte';$('bcarte').setAttribute('aria-pressed',on);R.carte=on;ecrire('reglages',R);if(on){fond();resume();
+ if(/claude/.test(location.hostname)){$('carte').innerHTML='<p>La carte ne peut pas s’afficher dans l’aperçu Claude. Ouvre cevapizza11.github.io/trajet/cockpit/</p>';return}
+ chargerCarte().then(()=>{V.m?.invalidateSize();cadrer(false);if(V.dest&&!V.r&&V.pos)itineraire()})}}
+$('bcarte').onclick=()=>{const on=!document.body.classList.contains('m');if(ecran!='pilotage')aller('pilotage');vue(on)};
 
 /* ---------- affichage ---------- */
 const duree=s=>s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0');
@@ -165,8 +258,9 @@ const al=v>R.alerte;$('etat').className=al?'al':'';const tx=al?`Au-dessus de ${R
 if(ecran=='trajet'){const e=kwh(q.km)*R.prix,f=q.km*R.litres/100*R.essence;$('tr').innerHTML=carte('Distance',nf(q.km,1)+' km')+carte('Durée',duree(q.s))+carte('Vitesse max',nf(q.max)+' km/h')+carte('Coût estimé',nf(e,2)+' €')+carte('Économie sur l’essence',nf(f-e,2)+' €')}
 voir()}
 const ONG={pilotage:'Pilotage',trajet:'Trajet',recharge:'Recharge',raccourcis:'Raccourcis',reglages:'Réglages'};
+let av0=null;
 let vu='';function voir(){const e=gps&&v>8&&/rec|rac|reg/.test(ecran)?'verrou':ecran;if(e==vu)return;vu=e;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=e}
-function aller(e){ecran=e;$('nav').innerHTML=Object.entries(ONG).map(([k,n])=>`<button class="b ${k==e?'on':''}" data-e="${k}" ${k==e?'aria-current="page"':''}>${n}</button>`).join('');if(e=='recharge'){$('bp').value=Math.round(bat());$('r1').value=Math.min(99,Math.round(bat()));if(+$('r2').value<=+$('r1').value)$('r2').value=Math.max(80,Math.min(100,+$('r1').value+10));calc()}histo();maj();scrollTo(0,0)}
+function aller(e){if(e=='reglages'&&/trajet|recharge/.test(ecran)){$('ret').dataset.e=ecran;$('ret').textContent='Retour à '+ONG[ecran];$('ret').hidden=false}else if(e!='reglages')$('ret').hidden=true;ecran=e;$('nav').innerHTML=Object.entries(ONG).map(([k,n])=>`<button class="b ${k==e?'on':''}" data-e="${k}" ${k==e?'aria-current="page"':''}>${n}</button>`).join('');if(e=='recharge'){$('bp').value=Math.round(bat());$('r1').value=Math.min(99,Math.round(bat()));if(+$('r2').value<=+$('r1').value)$('r2').value=Math.max(80,Math.min(100,+$('r1').value+10));calc()}histo();maj();scrollTo(0,0);if(e=='pilotage')setTimeout(()=>{V.m?.invalidateSize();cadrer(false)},0)}
 function histo(){$('hist').innerHTML=H.length?H.map(h=>`<div class="l"><b>${new Date(h.debut).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b><span>${nf(h.km,1)} km</span><span>${duree(h.s)}</span><span>max ${nf(h.max)} km/h</span></div>`).join(''):'<p>Aucun trajet enregistré. Les trajets en mode démo ne sont pas gardés.</p>'}
 /* puissance maximale acceptée selon le niveau de batterie (approximation) */
 const CB=[[0,120],[10,165],[20,160],[30,135],[40,115],[50,100],[60,85],[70,70],[80,50],[90,30],[100,8]];
@@ -175,27 +269,27 @@ const temps=(a,b,k)=>{let h=0;for(let s=a;s<b;s+=.5)h+=R.cap*.005/Math.min(k,pma
 function calc(){const a=+$('r1').value,b=+$('r2').value,k=+$('rp').value,p=+$('rx').value;if(!(b>a&&a>=0&&b<=100)){$('rr').innerHTML='<p>Le niveau d’arrivée doit être plus haut que le départ.</p>';return}
 const e=(b-a)/100*R.cap;let s=a,h=0;while(s<100&&h<1200){h+=R.cap*.005/Math.min(k,pmax(s))*3600;s+=.5}
 $('rr').innerHTML=carte('Temps de charge',duree(temps(a,b,k)))+carte('Coût',nf(e*p,2)+' €')+carte('Autonomie gagnée','≈ '+nf(e/R.conso*1000)+' km')+carte('En 20 minutes',`${nf(a)} → ${nf(Math.min(100,s))} %`)}
-const liens=()=>$('liens').innerHTML=L.map((l,i)=>`<div><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a><button data-x="${i}" aria-label="Supprimer ${esc(l[0])}">×</button></div>`).join('');
-const regles=()=>$('regles').textContent=`1. Alerte visuelle au-dessus de ${R.alerte} km/h. 2. Recharge, Raccourcis et Réglages bloqués au-dessus de 8 km/h en mode GPS. 3. Vitesse remise à zéro après 8 secondes sans signal GPS. 4. Positions précises à moins de 80 m seulement. 5. Météo actualisée toutes les 15 minutes. 6. Après 3 heures sans rouler, un nouveau trajet démarre à la prochaine ouverture et l'ancien est enregistré. 7. 50 derniers trajets conservés.`;
+const liens=()=>$('liens').innerHTML=LI.map((l,i)=>`<div><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a><button data-x="${i}" aria-label="Supprimer ${esc(l[0])}">×</button></div>`).join('');
+const regles=()=>$('regles').textContent=`1. Alerte visuelle au-dessus de ${R.alerte} km/h. 2. Recharge, Raccourcis et Réglages bloqués au-dessus de 8 km/h en mode GPS. 3. Vitesse remise à zéro après 8 secondes sans signal GPS. 4. Positions précises à moins de 80 m seulement. 5. Météo actualisée toutes les 15 minutes. 6. Après 3 heures sans rouler, un nouveau trajet démarre à la prochaine ouverture et l'ancien est enregistré. 7. 50 derniers trajets conservés. 8. Choix d'une destination bloqué au-dessus de 8 km/h en mode GPS. 9. Itinéraire recalculé après 3 positions à plus de 80 m du tracé, au plus toutes les 30 secondes. 10. Arrivée annoncée à moins de 60 m. 11. Zoom de la carte selon la vitesse : proche jusqu'à 60 km/h, moyen jusqu'à 100 km/h, large au-delà. 12. 8 dernières destinations conservées.`;
 
 /* ---------- actions ---------- */
 $('bmode').onclick=()=>mode(!gps);
 $('bfull').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>{$('etat').textContent='Plein écran non disponible ici'})};
 $('sty').onclick=e=>{const b=e.target.closest('[data-st]');if(b)style(b.dataset.st)};
 $('sty').oninput=e=>{if(e.target.id=='vd')cible=+e.target.value};
-$('nav').onclick=e=>{const b=e.target.closest('[data-e]');if(b)aller(b.dataset.e)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)aller(b.dataset.e)});
 $('fin').onclick=()=>{if(gps){if(T.km>.1){H=[T,...H].slice(0,50);ecrire('histo',H)}T=vide();ecrire('trajet',T)}else D=vide();histo();maj()};
 let sur=0;$('zero').onclick=()=>{if(Date.now()-sur>4000){sur=Date.now();$('zero').textContent='Appuie encore pour effacer';setTimeout(()=>$('zero').textContent='Remettre à zéro',4000);return}sur=0;$('zero').textContent='Remettre à zéro';if(gps){T=vide();ecrire('trajet',T)}else D=vide();maj()};
 $('bok').onclick=()=>{const p=+$('bp').value;if($('bp').value===''||p<0||p>100)return;B={pct:p,km:0,ok:true};ecrire('batterie',B);$('r1').value=Math.min(99,p);calc();aller('pilotage')};
 for(const i of['r1','r2','rp','rx'])$(i).oninput=calc;
-$('lok').onclick=()=>{const n=$('ln').value.trim(),u=$('lu').value.trim();if(!n||!/^https?:\/\/\S+$/i.test(u)){$('lm').textContent='Il faut un nom et une adresse qui commence par https://';return}L.push([n,u]);ecrire('liens',L);$('ln').value=$('lu').value=$('lm').textContent='';liens()};
-$('liens').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(+b.dataset.x,1);ecrire('liens',L);liens()}};
+$('lok').onclick=()=>{const n=$('ln').value.trim(),u=$('lu').value.trim();if(!n||!/^https?:\/\/\S+$/i.test(u)){$('lm').textContent='Il faut un nom et une adresse qui commence par https://';return}LI.push([n,u]);ecrire('liens',LI);$('ln').value=$('lu').value=$('lm').textContent='';liens()};
+$('liens').onclick=e=>{const b=e.target.closest('[data-x]');if(b){LI.splice(+b.dataset.x,1);ecrire('liens',LI);liens()}};
 $('rf').innerHTML=CH.map(([k,n])=>`<label>${n}<input id="f-${k}" ${k=='nom'?'maxlength="30"':'type="number" step="any" min="0" inputmode="decimal"'} value="${esc(R[k])}"></label>`).join('');
 $('rf').oninput=e=>{const k=e.target.id.slice(2),w=k=='nom'?e.target.value:+e.target.value;if(k!='nom'&&!(w>0))return;R[k]=w;ecrire('reglages',R);if(k=='borne')$('rx').value=w;regles();maj()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gps)veille()});
-addEventListener('resize',taille);
+addEventListener('resize',()=>{taille();V.m?.invalidateSize()});
 $('r2').value=80;$('rx').value=R.borne;
-style(R.style);taille();liens();regles();aller('pilotage');mode(lire('gps',false));
+style(R.style);taille();liens();regles();aller('pilotage');mode(lire('gps',false));if(R.carte)vue(true);
 setInterval(maj,500);setInterval(()=>{if(gps){if(v>3||!T.fin)T.fin=Date.now();ecrire('trajet',T);ecrire('batterie',B)}},5000);
 requestAnimationFrame(t=>{av=t;boucle(t)});
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const c=navigator.serviceWorker.controller;/* le cache hors connexion de Trajet garde la derniere page ouverte : on lui fait reprendre la sienne */if(c&&new URL('../sw.js',location.href).href==c.scriptURL)fetch('../index.html').catch(()=>{});navigator.serviceWorker.register('sw.js').catch(()=>{})}
